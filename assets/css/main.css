@@ -1461,3 +1461,6 @@ a:hover { color: var(--text-invert); }
 .cert-grid .cert-body { padding: 1rem; }
 .cert-grid .cert-body h4 { font-size: 0.9rem; }
 .cert-grid .provider { font-size: 0.8rem; }
+.proj-features { list-style: none; padding: 0; margin: 0; display: grid; gap: 0.45rem; width: 100%; }
+.proj-features li { position: relative; padding-inline-start: 1.25rem; color: var(--text-muted); font-size: 0.9rem; }
+.proj-features li::before { content: ''; position: absolute; inset-inline-start: 0; top: 0.6em; width: 7px; height: 7px; border-radius: 50%; background: var(--accent-soft); }
