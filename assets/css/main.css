@@ -1467,3 +1467,11 @@ a:hover { color: var(--text-invert); }
 .skill-groups { display: grid; gap: 1rem; margin-top: 1rem; }
 .skill-group { padding: 1.25rem 1.25rem 1.4rem; }
 .skill-group h4 { font-family: var(--font-display); font-size: 1rem; font-weight: 600; color: var(--text-heading); margin: 0 0 0.25rem; }
+/* 3D tilt + glare on project cards (same motion as axentro.site service cards) */
+.proj-grid { perspective: 1000px; }
+.proj-grid .showcase-card { position: relative; transform-style: preserve-3d; will-change: transform; transition: box-shadow var(--t-base), border-color var(--t-base); }
+.proj-grid .showcase-card:hover { box-shadow: 0 30px 60px rgba(5, 6, 15, 0.18); }
+.proj-grid .card-glare { position: absolute; inset: 0; border-radius: inherit; pointer-events: none; z-index: 3; }
+.proj-grid .card-image-wrap img { filter: grayscale(30%) contrast(1.05); transition: filter 0.4s ease, transform 0.7s var(--ease-out); }
+.proj-grid .showcase-card:hover .card-image-wrap img { filter: none; }
+@media (hover: none), (prefers-reduced-motion: reduce) { .proj-grid .showcase-card { transform: none !important; } }
