@@ -12,7 +12,18 @@
         tongue: 24, kiss: 25, bigLaugh: 26, yawn: 27, think: 28, skeptic: 29, shy: 30, puff: 31, grimace: 32, dizzy: 33, proud: 34, relief: 35
     };
     const FALLBACK = { upR: 'up', upL: 'up', downL: 'down', downR: 'down', nose: 'down', brows: 'up', ouch: 'closed', annoyed: 'smirk', angry: 'smirk', shout: 'shock', disgust: 'smirk', sad: 'rest', tongue: 'laugh', kiss: 'smile', bigLaugh: 'laugh', yawn: 'shock', think: 'up', skeptic: 'smirk', shy: 'smile', puff: 'rest', grimace: 'smile', dizzy: 'half', proud: 'smile', relief: 'closed' };
-    const PLAY = ['smile', 'think', 'skeptic', 'smirk', 'wink', 'shy', 'proud', 'tongue', 'puff', 'kiss', 'smile', 'proud'];
+    const IDLE = [
+        [['think', 1400], ['up', 500], ['smile', 900]],
+        [['smile', 1200]],
+        [['left', 700], ['right', 700], ['skeptic', 1000]],
+        [['smirk', 1100], ['wink', 450]],
+        [['shy', 1200], ['down', 600]],
+        [['proud', 1300]],
+        [['puff', 900], ['relief', 900]],
+        [['upL', 600], ['think', 1100], ['smile', 800]],
+        [['tongue', 900], ['laugh', 900]],
+        [['kiss', 900], ['shy', 900]]
+    ];
     const FUN = ['laugh', 'wink', 'tongue', 'kiss', 'proud', 'bigLaugh', 'smile', 'shy'];
     const GRUMPY = [['skeptic', 900], ['annoyed', 1000], ['angry', 1100], ['shout', 900]];
 
@@ -103,7 +114,7 @@
     let curCell = 0, prevCell = 0, fade = 1, fadeDur = 90, fadeAt = 0;
     let queue = [], qUntil = 0;                       // chained expressions [name, ms]
     let px = 0, py = 0, tx = 0, ty = 0;               // smoothed / target head offset (-1..1)
-    let fu = .5, fv = .52, onFace = false, seen = false;             // pointer position in face space
+    let fu = .5, fv = .52, onFace = false, seen = false, lastMove = 0;             // pointer position in face space
     let lastInput = performance.now(), nextBlink = 0, blinkUntil = 0, nextIdle = 0, asleep = false, yawned = false;
     let tint = [0, 0, 0], tintTarget = [0, 0, 0], hm = 0, hmTarget = 0;
     let sqX = 1, sqY = 1, vSqX = 0, vSqY = 0, wob = 0;
@@ -120,7 +131,7 @@
         curCell = c; fade = 0; fadeDur = dur || 90; fadeAt = performance.now();
     }
     function play(seq) { queue = seq.slice(); qUntil = 0; }
-    function poke(s) { vSqX += .05 * s; vSqY -= .07 * s; wob = Math.min(1, wob + .6 * s); }
+    function poke() {}
     function wake(now) {
         lastInput = now; yawned = false;
         if (asleep) { asleep = false; play([['shock', 450], ['dizzy', 500]]); poke(.6); }
@@ -130,15 +141,15 @@
     function pointerAt(x, y, now) {
         const r = canvas.getBoundingClientRect();
         if (!r.width) return;
-        fu = (x - r.left) / r.width; fv = (y - r.top) / r.height; seen = true;
+        fu = (x - r.left) / r.width; fv = (y - r.top) / r.height; seen = true; lastMove = now;
         onFace = fu > .3 && fu < .7 && fv > .1 && fv < .95;
         const cx = r.left + r.width / 2, cy = r.top + r.height * .5;
         const sx = Math.max(window.innerWidth * .45, 260), sy = Math.max(window.innerHeight * .45, 260);
         tx = Math.max(-1, Math.min(1, (x - cx) / sx));
         ty = Math.max(-1, Math.min(1, (y - cy) / sy));
         if (grabbing) {
-            pullTX = Math.max(-.12, Math.min(.12, fu - grabU));
-            pullTY = Math.max(-.12, Math.min(.12, fv - grabV));
+            pullTX = Math.max(-.08, Math.min(.08, (fu - grabU) * .7));
+            pullTY = Math.max(-.08, Math.min(.08, (fv - grabV) * .7));
             grabMoved = Math.max(grabMoved, Math.hypot(pullTX, pullTY));
         }
         wake(now);
@@ -146,7 +157,9 @@
     // gaze from where the pointer is relative to the eyes (face space)
     function pickGaze() {
         if (!seen) return 'rest';
-        const dn = Math.hypot(fu - .5, (fv - .645) * 1.3);
+        const inside = fu > .22 && fu < .78 && fv > .05 && fv < .98;
+        if (!inside && performance.now() - lastMove > 1300) return 'rest';   // pointer resting away from the face: look at the camera
+        const dn = Math.hypot(fu - .5, (fv - .6) * 1.2);
         if (dn < .055) return 'nose';
         const db = Math.hypot(fu - .49, (fv - .45) * 1.3);
         if (db < .05) return 'brows';
@@ -180,14 +193,13 @@
         if (!reduce && !asleep && !grabbing) {
             if (idleFor > 24000 && !yawned) { yawned = true; play([['yawn', 1500], ['half', 600]]); }
             else if (idleFor > 27000) { asleep = true; queue = []; tx = 0; ty = .12; }
-            else if (now > nextIdle && idleFor > 5000) {
-                const e = PLAY[Math.floor(Math.random() * PLAY.length)];
-                play([[e, 1100 + Math.random() * 800]]);
-                nextIdle = now + 5500 + Math.random() * 5500;
+            else if (now > nextIdle && idleFor > 3500) {
+                play(IDLE[Math.floor(Math.random() * IDLE.length)]);
+                nextIdle = now + 4200 + Math.random() * 3000;
                 if (!fine) { fu = .5 + (Math.random() - .5) * .9; fv = .5 + (Math.random() - .5) * .6; tx = (fu - .5) * 1.6; ty = (fv - .5) * 1.2; }
             }
         }
-        if (now > nextBlink && !asleep) { blinkUntil = now + 150; nextBlink = now + 2300 + Math.random() * 3300; }
+        if (now > nextBlink && !asleep) { blinkUntil = now + 190; nextBlink = now + 2600 + Math.random() * 3600; if (Math.random() < .18) nextBlink = now + 420; }
 
         let want;
         if (asleep) want = (Math.sin(now / 900) > .985) ? 'half' : 'closed';
@@ -202,8 +214,7 @@
             if (queue.length) want = queue[0][0];
             else {
                 want = pickGaze();
-                if (now < blinkUntil) want = now < blinkUntil - 75 ? 'half' : 'closed';
-                else if (hovering && onFace && want === 'rest') want = 'smile';
+                if (now < blinkUntil) { const k = blinkUntil - now; want = (k > 140 || k < 55) ? 'half' : 'closed'; }
             }
         }
         setCell(want, want === 'half' || want === 'closed' ? 55 : 110);
@@ -212,9 +223,8 @@
         const w = canvas.width, h = canvas.height;
         gl.viewport(0, 0, w, h);
         gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
-        const breathe = Math.sin(now / 1400) * .005;
-        gl.uniform2f(U.lean, px * .03, py * .024 + breathe);
-        gl.uniform2f(U.turn, px, py * .8);
+        gl.uniform2f(U.lean, 0, 0);
+        gl.uniform2f(U.turn, 0, 0);
         gl.uniform2f(U.sq, sqX, sqY);
         gl.uniform2f(U.grab, grabU, grabV);
         gl.uniform2f(U.pull, pullX, pullY);
@@ -273,6 +283,14 @@
             poke(1.2);
             play(held > 1500 ? [['angry', 700], ['annoyed', 900], ['sad', 700]] : [['annoyed', 900], ['skeptic', 700]]);
             clicks = [];
+            return;
+        }
+        const onLips = Math.abs(grabU - .5) < .1 && Math.abs(grabV - .765) < .045;
+        const onNose = Math.hypot(grabU - .5, (grabV - .6) * 1.1) < .065;
+        if (onLips) { play([['kiss', 1200], ['smile', 600]]); return; }
+        if (onNose) {
+            clicks = clicks.filter(t => now - t < 1800); clicks.push(now);
+            play(clicks.length > 2 ? [['ouch', 700], ['angry', 900], ['annoyed', 700]] : [['ouch', 900], ['annoyed', 600]]);
             return;
         }
         // a click: each quick repeat gets grumpier
