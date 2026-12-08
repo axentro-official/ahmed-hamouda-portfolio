@@ -49,60 +49,61 @@
     }
 
     /* ---------- Living portrait ----------
-       The video holds a head sweep (look left → look right) played
-       forward then backward, so it loops seamlessly. Idle: it plays.
-       Pointer / finger: the head follows, by scrubbing the sweep.   */
+       The clip starts and ends facing the camera and turns the head to
+       one side in between, so it loops seamlessly while idle. When the
+       pointer or a finger moves, the head follows it: the clip is
+       scrubbed by how far the pointer is from the portrait, and mirrored
+       when the pointer is on the other side.                          */
     const video = document.getElementById('face-video');
     const frame = document.getElementById('face-frame');
-    if (video && frame && !reduce) {
-        // Seconds inside the clip where the head looks fully left / fully right.
-        const LOOK_LEFT = Number(video.dataset.left || 1.4);
-        const LOOK_RIGHT = Number(video.dataset.right || 3.4);
+    if (video && frame && stage && !reduce) {
+        const FRONT = Number(video.dataset.front || 0.35);   // seconds: facing camera
+        const TURNED = Number(video.dataset.turned || 2.6);  // seconds: fully turned
         let idleTimer = null;
-        let target = null;
+        let target = FRONT;
         let following = false;
 
-        const start = () => {
-            video.src = video.dataset.src;
-            video.loop = true;
-            video.load();
-        };
+        const start = () => { video.src = video.dataset.src; video.loop = true; video.load(); };
         video.addEventListener('canplay', () => {
             frame.classList.add('is-live');
             if (!following) video.play().catch(() => {});
         }, { once: true });
 
-        const follow = (clientX) => {
-            const r = stage.getBoundingClientRect();
-            let k = (clientX - (r.left + r.width / 2)) / (window.innerWidth * 0.45);
-            k = Math.max(-1, Math.min(1, k));
-            // Screen-left means he looks to his own left (our right in the frame).
-            const mid = (LOOK_LEFT + LOOK_RIGHT) / 2;
-            const half = (LOOK_RIGHT - LOOK_LEFT) / 2;
-            target = mid - k * half;
-            if (!following) { following = true; video.pause(); requestAnimationFrame(seek); }
-            clearTimeout(idleTimer);
-            idleTimer = setTimeout(() => { following = false; video.play().catch(() => {}); }, 2200);
-        };
         const seek = () => {
-            if (!following || target === null) return;
+            if (!following) return;
             const cur = video.currentTime;
-            const next = cur + (target - cur) * 0.25;
-            if (Math.abs(next - cur) > 0.01 && !video.seeking) video.currentTime = next;
+            const next = cur + (target - cur) * 0.22;
+            if (Math.abs(next - cur) > 0.008 && !video.seeking) video.currentTime = next;
             requestAnimationFrame(seek);
         };
+        const follow = (clientX, clientY) => {
+            const r = stage.getBoundingClientRect();
+            if (r.bottom < 0 || r.top > window.innerHeight) return;
+            let k = (clientX - (r.left + r.width / 2)) / (window.innerWidth * 0.42);
+            k = Math.max(-1, Math.min(1, k));
+            // The clip turns toward screen-left; mirror it for screen-right.
+            frame.classList.toggle('is-mirrored', k > 0.04);
+            target = FRONT + Math.abs(k) * (TURNED - FRONT);
+            if (!following) { following = true; video.pause(); requestAnimationFrame(seek); }
+            clearTimeout(idleTimer);
+            idleTimer = setTimeout(() => {
+                following = false;
+                frame.classList.remove('is-mirrored');
+                video.play().catch(() => {});
+            }, 2500);
+        };
 
-        const fine = window.matchMedia('(pointer: fine)').matches;
-        if (fine) {
-            window.addEventListener('pointermove', (e) => { if (frame.classList.contains('is-live')) follow(e.clientX); }, { passive: true });
+        const live = () => frame.classList.contains('is-live');
+        if (window.matchMedia('(pointer: fine)').matches) {
+            window.addEventListener('pointermove', (e) => { if (live()) follow(e.clientX, e.clientY); }, { passive: true });
         } else {
-            stage.addEventListener('touchmove', (e) => { if (frame.classList.contains('is-live') && e.touches[0]) follow(e.touches[0].clientX); }, { passive: true });
-            stage.addEventListener('touchstart', (e) => { if (frame.classList.contains('is-live') && e.touches[0]) follow(e.touches[0].clientX); }, { passive: true });
+            const touch = (e) => { if (live() && e.touches[0]) follow(e.touches[0].clientX, e.touches[0].clientY); };
+            stage.addEventListener('touchstart', touch, { passive: true });
+            stage.addEventListener('touchmove', touch, { passive: true });
         }
 
-        // Pause the clip when the hero is off screen.
         const faceIO = new IntersectionObserver(([e]) => {
-            if (!frame.classList.contains('is-live')) return;
+            if (!live()) return;
             if (e.isIntersecting) { if (!following) video.play().catch(() => {}); }
             else video.pause();
         });
@@ -112,8 +113,42 @@
         else window.addEventListener('load', start, { once: true });
     }
 
+    /* ---------- Counting stats ----------
+       Each number counts up once, the first time its card scrolls into
+       view, and lands on the exact figure written in the HTML.        */
+    const nums = document.querySelectorAll('.stat strong');
+    const parse = (el) => {
+        const m = el.textContent.trim().match(/^(\D*)(\d+)(\D*)$/);
+        return m ? { pre: m[1], end: Number(m[2]), suf: m[3] } : null;
+    };
+    const run = (el) => {
+        const d = parse(el);
+        if (!d) return;
+        const isYear = d.end > 1900;
+        const from = isYear ? d.end - 24 : 0;
+        const dur = isYear ? 1600 : 1800;
+        const t0 = performance.now();
+        el.closest('.stat').classList.add('is-counting');
+        const step = (t) => {
+            const p = Math.min(1, (t - t0) / dur);
+            const e = 1 - Math.pow(1 - p, 4);
+            el.textContent = d.pre + Math.round(from + (d.end - from) * e) + d.suf;
+            if (p < 1) requestAnimationFrame(step);
+            else { el.textContent = d.pre + d.end + d.suf; el.closest('.stat').classList.replace('is-counting', 'is-done'); }
+        };
+        el.textContent = d.pre + from + d.suf;
+        requestAnimationFrame(step);
+    };
+    if (nums.length && !reduce && 'IntersectionObserver' in window) {
+        nums.forEach((el) => { const d = parse(el); if (d) el.dataset.final = el.textContent; });
+        const countIO = new IntersectionObserver((entries) => {
+            entries.forEach((e) => { if (e.isIntersecting) { run(e.target); countIO.unobserve(e.target); } });
+        }, { threshold: 0.6 });
+        nums.forEach((el) => countIO.observe(el));
+    }
+
     /* ---------- Scroll reveals ---------- */
-    const targets = document.querySelectorAll('.section-header, .section-title, .showcase-card, .timeline-item, .skill-group, .cert-card, .stat');
+    const targets = document.querySelectorAll('.section-header, .section-title, .showcase-card, .timeline-item, .skill-group, .cert-card, .stats');
     if (!reduce && 'IntersectionObserver' in window) {
         const revealIO = new IntersectionObserver((entries) => {
             entries.forEach((e) => {
