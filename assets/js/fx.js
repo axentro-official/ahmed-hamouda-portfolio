@@ -20,13 +20,19 @@
         const cx = cv.getContext('2d');
         let stars = [];
         let w = 0, h = 0;
+        const host = cv.parentElement;
+        cv.style.position = 'absolute'; cv.style.inset = '0';
+        cv.style.width = '100%'; cv.style.height = '100%'; cv.style.pointerEvents = 'none';
         const size = () => {
-            const r = cv.getBoundingClientRect();
+            // Measure the hero, never the canvas itself, so resizing the
+            // canvas can't feed back into the observer.
+            const nw = host.clientWidth, nh = host.clientHeight;
+            if (!nw || !nh || (nw === w && nh === h)) return;
             const dp = Math.min(window.devicePixelRatio || 1, 2);
-            w = r.width; h = r.height;
-            cv.width = w * dp; cv.height = h * dp;
+            w = nw; h = nh;
+            cv.width = Math.round(w * dp); cv.height = Math.round(h * dp);
             cx.setTransform(dp, 0, 0, dp, 0, 0);
-            stars = Array.from({ length: Math.round(w * h / 4500) }, () => ({
+            stars = Array.from({ length: Math.min(600, Math.round(w * h / 4500)) }, () => ({
                 x: Math.random() * w, y: Math.random() * h, r: Math.random() * 1.3 + 0.2, p: Math.random() * 6
             }));
             draw(0);
@@ -42,7 +48,7 @@
         };
         let visible = true;
         const loop = (t) => { if (visible) draw(t); requestAnimationFrame(loop); };
-        const starRO = new ResizeObserver(size); starRO.observe(cv);
+        const starRO = new ResizeObserver(size); starRO.observe(host);
         const starIO = new IntersectionObserver(([e]) => { visible = e.isIntersecting; });
         starIO.observe(cv);
         if (!reduce) requestAnimationFrame(loop);
