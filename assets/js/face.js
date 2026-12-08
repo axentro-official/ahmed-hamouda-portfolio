@@ -9,9 +9,10 @@
     const C = {
         rest: 0, right: 1, left: 2, up: 3, down: 4, closed: 5, half: 6, smile: 7, laugh: 8, wink: 9, shock: 10, smirk: 11,
         upR: 12, upL: 13, downL: 14, downR: 15, nose: 16, brows: 17, ouch: 18, annoyed: 19, angry: 20, shout: 21, disgust: 22, sad: 23,
-        tongue: 24, kiss: 25, bigLaugh: 26, yawn: 27, think: 28, skeptic: 29, shy: 30, puff: 31, grimace: 32, dizzy: 33, proud: 34, relief: 35
+        tongue: 24, kiss: 25, bigLaugh: 26, yawn: 27, think: 28, skeptic: 29, shy: 30, puff: 31, grimace: 32, dizzy: 33, proud: 34, relief: 35,
+        winkL: 36
     };
-    const FALLBACK = { upR: 'up', upL: 'up', downL: 'down', downR: 'down', nose: 'down', brows: 'up', ouch: 'closed', annoyed: 'smirk', angry: 'smirk', shout: 'shock', disgust: 'smirk', sad: 'rest', tongue: 'laugh', kiss: 'smile', bigLaugh: 'laugh', yawn: 'shock', think: 'up', skeptic: 'smirk', shy: 'smile', puff: 'rest', grimace: 'smile', dizzy: 'half', proud: 'smile', relief: 'closed' };
+    const FALLBACK = { winkL: 'wink', upR: 'up', upL: 'up', downL: 'down', downR: 'down', nose: 'down', brows: 'up', ouch: 'closed', annoyed: 'smirk', angry: 'smirk', shout: 'shock', disgust: 'smirk', sad: 'rest', tongue: 'laugh', kiss: 'smile', bigLaugh: 'laugh', yawn: 'shock', think: 'up', skeptic: 'smirk', shy: 'smile', puff: 'rest', grimace: 'smile', dizzy: 'half', proud: 'smile', relief: 'closed' };
     const IDLE = [
         [['think', 1400], ['up', 500], ['smile', 900]],
         [['smile', 1200]],
@@ -25,7 +26,9 @@
         [['kiss', 900], ['shy', 900]]
     ];
     const FUN = ['laugh', 'wink', 'tongue', 'kiss', 'proud', 'bigLaugh', 'smile', 'shy'];
-    const GRUMPY = [['skeptic', 900], ['annoyed', 1000], ['angry', 1100], ['shout', 900]];
+    // every click shows the next one; never the same twice in a row, loops after the last
+    const GRUMPY = ['skeptic', 'annoyed', 'disgust', 'angry', 'grimace', 'shout', 'sad', 'dizzy'];
+    let grumpyAt = 0, lastClick = 0;
 
     const canvas = document.createElement('canvas');
     canvas.setAttribute('aria-hidden', 'true');
@@ -119,7 +122,7 @@
     let tint = [0, 0, 0], tintTarget = [0, 0, 0], hm = 0, hmTarget = 0;
     let sqX = 1, sqY = 1, vSqX = 0, vSqY = 0, wob = 0;
     let grabbing = false, grabU = .5, grabV = .5, pullX = 0, pullY = 0, pullTX = 0, pullTY = 0, grabStart = 0, grabMoved = 0;
-    let clicks = [], hovering = false, visible = true, running = false;
+    let clicks = [], hovering = false, visible = true, running = false, eyeZone = '', eyeAt = 0;
     const fine = window.matchMedia('(pointer: fine)').matches;
 
     const has = (name) => { const c = C[name]; return c !== undefined && tex[Math.floor(c / 12)]; };
@@ -147,6 +150,11 @@
         const sx = Math.max(window.innerWidth * .45, 260), sy = Math.max(window.innerHeight * .45, 260);
         tx = Math.max(-1, Math.min(1, (x - cx) / sx));
         ty = Math.max(-1, Math.min(1, (y - cy) / sy));
+        if (!grabbing && !asleep) {
+            const ez = Math.hypot(fu - .38, (fv - .52) * 1.3) < .062 ? 'L' : Math.hypot(fu - .6, (fv - .52) * 1.3) < .062 ? 'R' : '';
+            if (ez && ez !== eyeZone && now - eyeAt > 900) { play([[ez === 'L' ? 'winkL' : 'wink', 650], ['laugh', 900]]); eyeAt = now; }
+            eyeZone = ez;
+        }
         if (grabbing) {
             pullTX = Math.max(-.08, Math.min(.08, (fu - grabU) * .7));
             pullTY = Math.max(-.08, Math.min(.08, (fv - grabV) * .7));
@@ -293,15 +301,11 @@
             play(clicks.length > 2 ? [['ouch', 700], ['angry', 900], ['annoyed', 700]] : [['ouch', 900], ['annoyed', 600]]);
             return;
         }
-        // a click: each quick repeat gets grumpier
-        clicks = clicks.filter(t => now - t < 1800); clicks.push(now);
-        const n = clicks.length;
-        poke(.9);
-        if (n === 1) play([[FUN[Math.floor(Math.random() * FUN.length)], 1300]]);
-        else if (n - 2 < GRUMPY.length) {
-            const g = GRUMPY[n - 2];
-            play(n >= 4 ? [g, ['annoyed', 800], ['disgust', 700]] : [g]);
-        } else play([['shout', 700], ['angry', 700], ['dizzy', 900], ['sad', 800]]);
+        // a click: the next grumpy face in the sequence
+        if (now - lastClick > 6000) grumpyAt = 0;      // calmed down after a pause
+        lastClick = now;
+        play([[GRUMPY[grumpyAt], 1300]]);
+        grumpyAt = (grumpyAt + 1) % GRUMPY.length;
     };
     host.addEventListener('pointerup', release);
     const cancel = () => { grabbing = false; host.classList.remove('grabbing'); };
@@ -333,7 +337,7 @@
     /* ---------- Start ---------- */
     canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); lostGL = true; stage.classList.remove('face-ready'); });
     let extrasStarted = false;
-    const extras = () => { if (extrasStarted) return; extrasStarted = true; loadSheet(1).then(() => loadSheet(2)).catch(() => {}); };
+    const extras = () => { if (extrasStarted) return; extrasStarted = true; loadSheet(1).then(() => loadSheet(2)).then(() => loadSheet(3)).catch(() => {}); };
     const begin = () => loadSheet(0).then(() => {
         host.appendChild(canvas);
         size();
