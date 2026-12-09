@@ -197,24 +197,37 @@ p { margin: 0; }
 .orbits { position: absolute; inset: 0; pointer-events: none; z-index: 2; }
 .orbits .orb { pointer-events: auto; cursor: pointer; padding: 0; font: inherit; transition: transform .2s, box-shadow .2s; }
 .orbits:hover .orb { animation-play-state: paused; }
-.orb:hover, .orb:focus-visible { box-shadow: 0 10px 24px -8px rgba(0,0,0,.8), 0 0 0 2px var(--c), 0 0 26px -2px var(--c); }
-.orb[aria-pressed="true"] { box-shadow: 0 0 0 2px var(--c), 0 0 34px 0 var(--c); }
-.face-live { position: absolute; inset: 1% 2% 4%; z-index: 1; opacity: 0; transition: opacity .5s ease; cursor: grab; touch-action: pan-y; -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; }
+.orb:hover, .orb:focus-visible { outline: none; box-shadow: inset 0 1.5px 0 rgba(255,255,255,.6), inset 0 -4px 8px rgba(0,0,0,.22), 0 0 0 3px rgba(255,255,255,.85), 0 0 30px 2px var(--c); }
+.orb[aria-pressed="true"] { box-shadow: inset 0 1.5px 0 rgba(255,255,255,.6), 0 0 0 3px #fff, 0 0 0 6px var(--c), 0 0 40px 4px var(--c); }
+.face-live { position: absolute; inset: 1% -7.8% -11.5%; z-index: 1; opacity: 0; transition: opacity .5s ease; cursor: grab; touch-action: pan-y; -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; }
 .face-live.grabbing { cursor: grabbing; }
 .face-live canvas { width: 100%; height: 100%; display: block; }
 .face-ready .face-live { opacity: 1; }
-.face-still { position: absolute; inset: 1% 2% 4%; z-index: 1; pointer-events: none; transition: opacity .35s ease; }
+.face-still { position: absolute; inset: 1% -7.8% -11.5%; z-index: 1; pointer-events: none; transition: opacity .35s ease; }
 .face-still picture, .face-still img { width: 100%; height: 100%; display: block; -webkit-user-drag: none; user-select: none; }
 .face-ready .face-still { opacity: 0; }
 .orb {
-    position: absolute; left: 50%; top: 50%; width: 52px; height: 52px; margin: -26px;
-    display: grid; place-items: center; border-radius: 15px; color: var(--c, var(--mint));
-    background: linear-gradient(160deg, #1a2940, #0c1626); border: 1px solid rgba(124, 196, 255, 0.28);
-    box-shadow: 0 10px 24px -8px rgba(0, 0, 0, 0.8), 0 0 20px -4px var(--c, var(--mint));
-    animation: orbit 30s linear infinite; animation-delay: var(--o, 0s);
+    position: absolute; left: 50%; top: 50%; width: 58px; height: 58px; margin: -29px;
+    display: grid; place-items: center; border-radius: 30%; color: #fff; border: 0;
+    background-color: var(--c, var(--mint));
+    background-image:
+        radial-gradient(130% 90% at 28% 8%, rgba(255,255,255,.55), rgba(255,255,255,0) 46%),
+        linear-gradient(155deg, color-mix(in srgb, var(--c) 62%, #fff) 0%, var(--c) 48%, color-mix(in srgb, var(--c) 58%, #000) 100%);
+    box-shadow:
+        inset 0 1.5px 0 rgba(255,255,255,.6), inset 0 -4px 8px rgba(0,0,0,.22), inset 0 0 0 1px rgba(255,255,255,.14),
+        0 16px 26px -12px color-mix(in srgb, var(--c) 70%, #000), 0 5px 10px rgba(0,0,0,.32);
+    animation: orbit 30s linear infinite, orb-depth 30s linear infinite;
+    animation-delay: var(--o, 0s), var(--o, 0s);
 }
-[data-theme="light"] .orb { background: linear-gradient(160deg, #ffffff, #eaf1fb); border-color: var(--line-strong); }
-.orb svg { width: 26px; height: 26px; }
+.orb::after { content: ""; position: absolute; inset: 3px 6px auto; height: 42%; border-radius: 30% 30% 50% 50% / 40% 40% 60% 60%; background: linear-gradient(180deg, rgba(255,255,255,.38), rgba(255,255,255,0)); pointer-events: none; }
+.orb svg { width: 27px; height: 27px; stroke-width: 2.3; filter: drop-shadow(0 1.5px 1.5px rgba(0,0,0,.28)); position: relative; z-index: 1; }
+/* depth along the orbit: bigger and brighter in front of the face, smaller and dimmer behind it */
+@keyframes orb-depth {
+    0%, 100% { scale: .92; filter: brightness(.96); }
+    25% { scale: 1.1; filter: brightness(1.06); }
+    50% { scale: .92; filter: brightness(.96); }
+    75% { scale: .74; filter: brightness(.78) saturate(.85); }
+}
 .orb:nth-child(1) { --c: #3ee08f; --o: 0s; }
 .orb:nth-child(2) { --c: #4da3ff; --o: -5s; }
 .orb:nth-child(3) { --c: #ffc23d; --o: -10s; }
@@ -388,8 +401,8 @@ p { margin: 0; }
 }
 @media (max-width: 560px) {
     .grid-3 { grid-template-columns: 1fr; }
-    .orb { width: 42px; height: 42px; margin: -21px; border-radius: 12px; }
-    .orb svg { width: 21px; height: 21px; }
+    .orb { width: 46px; height: 46px; margin: -23px; }
+    .orb svg { width: 22px; height: 22px; }
     .float-chip { font-size: 0.74rem; padding: 6px 11px; }
     .chip-2 { inset-inline-end: 0; }
     .hero-ctas .btn { flex: 1 1 auto; }

@@ -8,6 +8,9 @@
     const BASE = host.dataset.base || 'assets/images/face/', VER = host.dataset.v || '1';
     const NSHEETS = +(host.dataset.sheets || 9), NCELLS = +(host.dataset.cells || 97);
     const COLS = 4, ROWS = 3;
+    // face-space coordinates below were tuned on the tighter framing; convert between the two
+    const FK = 1.72 / 2.0, toFaceU = u => .5 + (u - .5) / FK, toFaceV = v => .07 + (v - .06) / FK;
+    const toCanvU = u => .5 + (u - .5) * FK, toCanvV = v => .06 + (v - .07) * FK;
 
     // frame order in the textures (12 per texture)
     const NAMES = ('rest right left up down closed half smile laugh wink shock smirk ' +
@@ -172,7 +175,7 @@
         const el = document.createElement('span');
         el.className = 'fx ' + cls;
         el.innerHTML = html;
-        el.style.left = (x * 100) + '%'; el.style.top = (y * 100) + '%';
+        el.style.left = (toCanvU(x) * 100) + '%'; el.style.top = (toCanvV(y) * 100) + '%';
         if (extra) Object.assign(el.style, extra);
         el.addEventListener('animationend', () => el.remove(), { once: true });
         fxLayer.appendChild(el);
@@ -277,7 +280,7 @@
     /* ---------- State ---------- */
     let curCell = 0, prevCell = 0, fade = 1, fadeDur = 90, fadeAt = 0;
     let queue = [], qUntil = 0, qSound = true, qSounded = false;
-    let fu = .5, fv = .52, seen = false, lastMove = 0;
+    let fu = .5, fv = .52, rawU = .5, rawV = .5, seen = false, lastMove = 0, grabRU = .5, grabRV = .5;
     let lastInput = performance.now(), nextBlink = 0, blinkUntil = 0, nextIdle = 0, asleep = false, yawned = false, nextSnore = 0, nextZ = 0;
     let tint = [0, 0, 0], tintTarget = [0, 0, 0], hm = 0, hmTarget = 0;
     let grabbing = false, grabU = .5, grabV = .5, pullX = 0, pullY = 0, pullTX = 0, pullTY = 0, grabStart = 0, grabMoved = 0, grabStage = '';
@@ -318,7 +321,7 @@
     function pointerAt(x, y, now) {
         const r = canvas.getBoundingClientRect();
         if (!r.width) return;
-        fu = (x - r.left) / r.width; fv = (y - r.top) / r.height; seen = true; lastMove = now;
+        rawU = (x - r.left) / r.width; rawV = (y - r.top) / r.height; fu = toFaceU(rawU); fv = toFaceV(rawV); seen = true; lastMove = now;
         zone = zoneAt(fu, fv);
         if (queue.length && !qSound && zone && zone !== 'face') queue = [];   // the visitor's touch beats an idle expression
         if (introAt) introAt = 0;
@@ -415,8 +418,8 @@
         const w = canvas.width, h = canvas.height;
         gl.viewport(0, 0, w, h);
         gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
-        gl.uniform2f(U.grab, grabU, grabV);
-        gl.uniform2f(U.pull, pullX, pullY);
+        gl.uniform2f(U.grab, grabRU, grabRV);
+        gl.uniform2f(U.pull, pullX * FK, pullY * FK);
         const sA = Math.floor(prevCell / 12), sB = Math.floor(curCell / 12);
         gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, tex[sA]);
         gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, tex[sB]);
@@ -454,7 +457,7 @@
         const now = performance.now();
         pointerAt(e.clientX, e.clientY, now);
         if (!zone) return;
-        grabbing = true; grabU = fu; grabV = fv; grabStart = now; grabMoved = 0; grabStage = 'grimace'; pullNext = now + 380;
+        grabbing = true; grabU = fu; grabV = fv; grabRU = rawU; grabRV = rawV; grabStart = now; grabMoved = 0; grabStage = 'grimace'; pullNext = now + 380;
         host.setPointerCapture && host.setPointerCapture(e.pointerId);
         host.classList.add('grabbing');
         e.preventDefault();
