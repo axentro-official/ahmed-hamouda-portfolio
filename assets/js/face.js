@@ -1,26 +1,36 @@
 /* Interactive portrait: a still head whose eyes follow the pointer, with real expressions,
-   reactions to each part of the face, hair colour from the orbit icons, and optional sound. */
+   reactions to each part of the face, comic effects, hair colour from the orbit icons, and optional sound. */
 (() => {
     const stage = document.getElementById('face-stage');
     const host = document.getElementById('face-live');
     if (!stage || !host) return;
     const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const BASE = host.dataset.base || 'assets/images/face/', VER = host.dataset.v || '1';
-    const NSHEETS = +(host.dataset.sheets || 7), NCELLS = +(host.dataset.cells || 73);
+    const NSHEETS = +(host.dataset.sheets || 9), NCELLS = +(host.dataset.cells || 97);
     const COLS = 4, ROWS = 3;
-    const C = {
-        rest: 0, right: 1, left: 2, up: 3, down: 4, closed: 5, half: 6, smile: 7, laugh: 8, wink: 9, shock: 10, smirk: 11,
-        upR: 12, upL: 13, downL: 14, downR: 15, nose: 16, brows: 17, ouch: 18, annoyed: 19, angry: 20, shout: 21, disgust: 22, sad: 23,
-        tongue: 24, kiss: 25, bigLaugh: 26, yawn: 27, think: 28, skeptic: 29, shy: 30, puff: 31, grimace: 32, dizzy: 33, proud: 34, relief: 35,
-        winkL: 36, hearts: 37, stars: 38, tongueSide: 39, cheeky: 40, admire: 41, delight: 42, eyeroll: 43, glare: 44, clench: 45, pout: 46, sigh: 47, warn: 48,
-        hello: 49, warm: 50, browPlay: 51, wow: 52, sly: 53, bored: 54, blush: 55, hardLaugh: 56, glance: 57, happyGasp: 58, content: 59, focused: 60
-    };
+
+    // frame order in the textures (12 per texture)
+    const NAMES = ('rest right left up down closed half smile laugh wink shock smirk ' +
+        'upR upL downL downR nose brows ouch annoyed angry shout disgust sad ' +
+        'tongue kiss bigLaugh yawn think skeptic shy puff grimace dizzy proud relief ' +
+        'winkL hearts stars tongueSide cheeky admire delight eyeroll glare clench pout sigh warn ' +
+        'grin softSmile sly ooh sideGlance narrow squintSmile happyOh glanceSmile delightOh bliss quizzical ' +
+        'bellyLaugh mindBlown thinkHard deadpan nervous sleepy startled chuckle whistle disappointed wow satisfied ' +
+        'winkTeethA winkTeethB flinch offended furious stern hurt wince exasperated sideEye growl dazed ' +
+        'hey grumpy irritated scowl sneer ow sob menacing slowBlink bared sulk pleading').split(' ');
+    const C = {};
+    NAMES.forEach((n, i) => { C[n] = i; });
     const FALLBACK = {
-        hello: 'smile', warm: 'smile', browPlay: 'skeptic', wow: 'shock', sly: 'smirk', bored: 'half', blush: 'shy', hardLaugh: 'bigLaugh', glance: 'smirk', happyGasp: 'shock', content: 'relief', focused: 'proud',
         winkL: 'wink', hearts: 'bigLaugh', stars: 'shock', tongueSide: 'tongue', cheeky: 'proud', admire: 'proud', delight: 'laugh',
         eyeroll: 'annoyed', glare: 'angry', clench: 'grimace', pout: 'sad', sigh: 'relief', warn: 'skeptic',
-        grin: 'smile', softSmile: 'smile', sly: 'smirk', ooh: 'shock', sideGlance: 'left', narrow: 'skeptic', squintSmile: 'smile', happyOh: 'laugh', glanceSmile: 'smile', delightOh: 'laugh', bliss: 'relief', quizzical: 'skeptic',
-        bellyLaugh: 'bigLaugh', mindBlown: 'shock', thinkHard: 'think', deadpan: 'rest', nervous: 'grimace', sleepy: 'half', startled: 'shock', chuckle: 'laugh', whistle: 'kiss', disappointed: 'sad', wow: 'shock', satisfied: 'proud',
+        grin: 'smile', softSmile: 'smile', sly: 'smirk', ooh: 'shock', sideGlance: 'left', narrow: 'skeptic', squintSmile: 'smile', happyOh: 'laugh',
+        glanceSmile: 'smile', delightOh: 'laugh', bliss: 'relief', quizzical: 'skeptic',
+        bellyLaugh: 'bigLaugh', mindBlown: 'shock', thinkHard: 'think', deadpan: 'rest', nervous: 'grimace', sleepy: 'half', startled: 'shock',
+        chuckle: 'laugh', whistle: 'kiss', disappointed: 'sad', wow: 'shock', satisfied: 'proud',
+        winkTeethA: 'wink', winkTeethB: 'winkL', flinch: 'ouch', offended: 'shock', furious: 'angry', stern: 'warn', hurt: 'sad', wince: 'ouch',
+        exasperated: 'puff', sideEye: 'eyeroll', growl: 'clench', dazed: 'dizzy',
+        hey: 'shout', grumpy: 'angry', irritated: 'eyeroll', scowl: 'glare', sneer: 'disgust', ow: 'ouch', sob: 'sad', menacing: 'narrow',
+        slowBlink: 'deadpan', bared: 'clench', sulk: 'pout', pleading: 'sad',
         upR: 'up', upL: 'up', downL: 'down', downR: 'down', nose: 'down', brows: 'up', ouch: 'closed', annoyed: 'smirk', angry: 'smirk',
         shout: 'shock', disgust: 'smirk', sad: 'rest', tongue: 'laugh', kiss: 'smile', bigLaugh: 'laugh', yawn: 'shock', think: 'up',
         skeptic: 'smirk', shy: 'smile', puff: 'rest', grimace: 'smile', dizzy: 'half', proud: 'smile', relief: 'closed'
@@ -31,7 +41,7 @@
         [['sideGlance', 800], ['right', 600], ['quizzical', 1100]],
         [['sly', 1100], ['wink', 450], ['squintSmile', 800]],
         [['shy', 1100], ['down', 500], ['softSmile', 900]],
-        [['whistle', 1400], ['up', 500], ['satisfied', 900]],
+        [['whistle', 1600], ['up', 500], ['satisfied', 900]],
         [['proud', 1300]],
         [['puff', 900], ['relief', 900]],
         [['upL', 600], ['think', 1100], ['happyOh', 800], ['smile', 700]],
@@ -42,13 +52,31 @@
     ];
     const bag = (list) => { let pool = []; return () => { if (!pool.length) pool = list.map((_, i) => i).sort(() => Math.random() - .5); return list[pool.pop()]; }; };
     const nextIdleSeq = bag(IDLE);
-    // every click on the face shows the next one; never the same twice in a row, loops after the last
-    const GRUMPY = ['quizzical', 'skeptic', 'annoyed', 'eyeroll', 'deadpan', 'disgust', 'glare', 'disappointed', 'angry', 'clench', 'pout', 'nervous', 'shout', 'warn', 'sad', 'dizzy'];
+    // each click on the face shows the next one; the whole list plays before it starts again
+    const GRUMPY = ['ow', 'quizzical', 'offended', 'skeptic', 'annoyed', 'hey', 'eyeroll', 'irritated', 'deadpan', 'slowBlink', 'disgust', 'sneer',
+        'glare', 'sideEye', 'disappointed', 'grumpy', 'stern', 'angry', 'scowl', 'clench', 'growl', 'pout', 'sulk', 'nervous', 'menacing',
+        'furious', 'shout', 'bared', 'warn', 'hurt', 'sob', 'pleading', 'exasperated', 'sad', 'dazed', 'dizzy'];
+    // while the face is being pulled the reaction keeps changing through this list
+    const PULLED = ['ouch', 'flinch', 'hey', 'wince', 'grumpy', 'annoyed', 'irritated', 'angry', 'growl', 'clench', 'scowl', 'furious',
+        'bared', 'shout', 'pleading', 'sob', 'hurt', 'exasperated'];
     const SOUND_OF = {
-        wink: 'wink', winkL: 'wink', kiss: 'kiss', tongue: 'blep', tongueSide: 'blep', ouch: 'ouch', shout: 'shout', yawn: 'yawn',
-        shock: 'gasp', stars: 'gasp', laugh: 'laugh', bigLaugh: 'laugh', delight: 'laugh', hearts: 'hearts', admire: 'sparkle',
-        dizzy: 'dizzy', sad: 'aww', pout: 'aww', angry: 'grrr', clench: 'grrr', glare: 'hmph', annoyed: 'hmph', eyeroll: 'hmph',
-        disgust: 'ugh', warn: 'hmph', skeptic: 'hmm', grimace: 'ugh', hardLaugh: 'laugh', happyGasp: 'gasp', wow: 'gasp'
+        wink: 'wink', winkL: 'wink', winkTeethA: 'wink', winkTeethB: 'wink', kiss: 'kiss', tongue: 'blep', tongueSide: 'blep',
+        ouch: 'ouch', flinch: 'ouch', wince: 'ouch', ow: 'ouch', shout: 'shout', hey: 'shout', yawn: 'yawn',
+        shock: 'gasp', stars: 'gasp', startled: 'gasp', offended: 'gasp', laugh: 'laugh', bigLaugh: 'laugh', delight: 'laugh', chuckle: 'laugh', bellyLaugh: 'laugh',
+        hearts: 'hearts', admire: 'sparkle', dizzy: 'dizzy', dazed: 'dizzy', sad: 'aww', pout: 'aww', disappointed: 'aww', hurt: 'aww', sob: 'aww', sulk: 'aww', pleading: 'aww',
+        angry: 'grrr', clench: 'grrr', furious: 'grrr', growl: 'grrr', grumpy: 'grrr', scowl: 'grrr', bared: 'grrr',
+        glare: 'hmph', annoyed: 'hmph', eyeroll: 'hmph', warn: 'hmph', deadpan: 'hmph', stern: 'hmph', exasperated: 'hmph', irritated: 'hmph', slowBlink: 'hmph',
+        disgust: 'ugh', grimace: 'ugh', nervous: 'ugh', sneer: 'ugh', skeptic: 'hmm', quizzical: 'hmm', sideEye: 'hmm', menacing: 'hmm',
+        mindBlown: 'ooh', wow: 'ooh', ooh: 'ooh', happyOh: 'ooh', delightOh: 'ooh', whistle: 'whistle'
+    };
+    // comic overlay for each reaction
+    const FX_OF = {
+        angry: 'anger', clench: 'anger', glare: 'anger', warn: 'anger', furious: 'anger', growl: 'anger', grumpy: 'anger', scowl: 'anger',
+        bared: 'anger', stern: 'anger', shout: 'anger', hey: 'anger',
+        ouch: 'hit', flinch: 'hit', ow: 'hit', wince: 'hit', offended: 'hit',
+        dizzy: 'stars', dazed: 'stars', nervous: 'sweat', exasperated: 'sweat', pleading: 'sweat', sob: 'tears', hurt: 'tears',
+        whistle: 'notes', admire: 'sparkle', stars: 'sparkle', hearts: 'hearts', delightOh: 'hearts', bellyLaugh: 'hearts',
+        annoyed: 'vein', irritated: 'vein', eyeroll: 'vein', sneer: 'vein', sideEye: 'vein', deadpan: 'dots'
     };
 
     /* ---------- Sound (synthesised, tiny, optional) ---------- */
@@ -91,6 +119,7 @@
             kiss: () => { noise(.09, 2400, 2.5, .35); tone(700, 1300, .12, 'sine', .25, .02); },
             blep: () => { tone(420, 180, .14, 'triangle', .3); noise(.08, 900, 1.2, .18, .03); },
             ouch: () => { tone(620, 300, .22, 'sawtooth', .16, 0, 18); tone(380, 220, .18, 'triangle', .14, .05); },
+            hit: () => { noise(.09, 500, .8, .4); tone(160, 60, .12, 'sine', .35); },
             shout: () => { tone(260, 170, .45, 'sawtooth', .16, 0, 24); noise(.4, 800, .9, .1); },
             grrr: () => { tone(120, 95, .38, 'sawtooth', .18, 0, 32); },
             hmph: () => { noise(.12, 650, 1.4, .3); tone(210, 150, .12, 'triangle', .14, .02); },
@@ -123,6 +152,53 @@
     let userActed = false;
     ['pointerdown', 'keydown', 'touchstart'].forEach(ev => window.addEventListener(ev, () => { userActed = true; Sfx.unlock(); }, { passive: true }));
     const sfx = (name) => { if (userActed && name) Sfx.play(name); };
+
+    /* ---------- Comic effects layer ---------- */
+    const fxLayer = document.createElement('div');
+    fxLayer.className = 'face-fx';
+    fxLayer.setAttribute('aria-hidden', 'true');
+    const SVG = {
+        anger: '<svg viewBox="0 0 40 40"><g fill="#ff3b4f"><path d="M14 4c1 5 0 8-4 10 4 1 6 4 6 9 2-4 5-6 10-5-4-2-6-5-5-10-2 3-4 4-7-4z"/><path d="M28 18c-1 4 0 7 4 9-4 0-6 3-6 7-2-3-5-5-9-4 3-2 5-4 4-8 2 2 4 2 7-4z" opacity=".9"/></g></svg>',
+        vein: '<svg viewBox="0 0 40 40"><g fill="none" stroke="#ff3b4f" stroke-width="4" stroke-linecap="round"><path d="M8 16c4-1 7-4 8-8"/><path d="M24 8c1 4 4 7 8 8"/><path d="M8 24c4 1 7 4 8 8"/><path d="M24 32c1-4 4-7 8-8"/></g></svg>',
+        hit: '<svg viewBox="0 0 60 60"><path fill="#ffd23f" stroke="#ff7a1a" stroke-width="2.5" stroke-linejoin="round" d="M30 2l6 16 16-8-8 16 15 6-16 5 8 16-16-7-5 17-5-17-16 7 8-16-16-5 15-6-8-16 16 8z"/><circle cx="30" cy="30" r="7" fill="#fff6c4"/></svg>',
+        star: '<svg viewBox="0 0 24 24"><path fill="#ffd23f" stroke="#e8a400" stroke-width="1" d="M12 2l2.9 6.6 7.1.6-5.4 4.7 1.7 7-6.3-3.8-6.3 3.8 1.7-7L2 9.2l7.1-.6z"/></svg>',
+        sweat: '<svg viewBox="0 0 24 32"><path fill="#7cc8ff" stroke="#3f9be6" stroke-width="1.5" d="M12 2C9 9 4 14 4 20a8 8 0 0 0 16 0c0-6-5-11-8-18z"/><ellipse cx="9" cy="20" rx="2" ry="3.5" fill="#fff" opacity=".7"/></svg>',
+        tear: '<svg viewBox="0 0 24 32"><path fill="#8fd3ff" d="M12 2C9 9 4 14 4 20a8 8 0 0 0 16 0c0-6-5-11-8-18z"/></svg>',
+        heart: '<svg viewBox="0 0 24 22"><path fill="#ff4f8b" d="M12 21s-9-5.6-9-12A5 5 0 0 1 12 6a5 5 0 0 1 9 3c0 6.4-9 12-9 12z"/></svg>',
+        sparkle: '<svg viewBox="0 0 24 24"><path fill="#fff" d="M12 0c1 7 5 11 12 12-7 1-11 5-12 12-1-7-5-11-12-12 7-1 11-5 12-12z"/></svg>',
+        note: '<svg viewBox="0 0 24 24"><path fill="#9fe7c2" d="M9 3v11.3A4 4 0 1 0 11 18V8l9-2v6.3A4 4 0 1 0 22 16V2z"/></svg>'
+    };
+    const spawn = (html, cls, x, y, extra) => {
+        const el = document.createElement('span');
+        el.className = 'fx ' + cls;
+        el.innerHTML = html;
+        el.style.left = (x * 100) + '%'; el.style.top = (y * 100) + '%';
+        if (extra) Object.assign(el.style, extra);
+        el.addEventListener('animationend', () => el.remove(), { once: true });
+        fxLayer.appendChild(el);
+        setTimeout(() => el.remove(), 4000);
+    };
+    let lastFx = '', lastFxAt = 0;
+    const fx = (kind, u, v) => {
+        if (!kind || reduce) return;
+        const now = performance.now();
+        if (kind === lastFx && now - lastFxAt < 350 && kind !== 'hit') return;
+        lastFx = kind; lastFxAt = now;
+        const r = (a, b) => a + Math.random() * (b - a);
+        switch (kind) {
+            case 'anger': spawn(SVG.anger, 'fx-pop', r(.66, .72), r(.13, .2)); break;
+            case 'vein': spawn(SVG.vein, 'fx-pop fx-sm', r(.64, .7), r(.16, .22)); break;
+            case 'hit': spawn(SVG.hit, 'fx-hit', u == null ? r(.35, .65) : u, v == null ? r(.3, .6) : v); sfx('hit'); break;
+            case 'stars': for (let i = 0; i < 4; i++) spawn(SVG.star, 'fx-orbit', .5, .1, { animationDelay: (-i * .4) + 's' }); break;
+            case 'sweat': spawn(SVG.sweat, 'fx-drip', r(.7, .75), .3); break;
+            case 'tears': spawn(SVG.tear, 'fx-tear', .39, .56); spawn(SVG.tear, 'fx-tear', .6, .56, { animationDelay: '.15s' }); break;
+            case 'hearts': for (let i = 0; i < 3; i++) spawn(SVG.heart, 'fx-rise', r(.2, .8), r(.4, .7), { animationDelay: (i * .18) + 's' }); break;
+            case 'sparkle': for (let i = 0; i < 5; i++) spawn(SVG.sparkle, 'fx-twinkle', r(.25, .75), r(.02, .25), { animationDelay: (i * .12) + 's' }); break;
+            case 'notes': for (let i = 0; i < 3; i++) spawn(SVG.note, 'fx-note', r(.3, .4), .72, { animationDelay: (i * .4) + 's' }); break;
+            case 'dots': spawn('<b>…</b>', 'fx-dots', .72, .2); break;
+            case 'zzz': spawn('<b>Z</b>', 'fx-z', r(.64, .7), .2, { fontSize: r(1.6, 2.6) + 'em' }); break;
+        }
+    };
 
     /* ---------- WebGL ---------- */
     const canvas = document.createElement('canvas');
@@ -202,13 +278,14 @@
     let curCell = 0, prevCell = 0, fade = 1, fadeDur = 90, fadeAt = 0;
     let queue = [], qUntil = 0, qSound = true, qSounded = false;
     let fu = .5, fv = .52, seen = false, lastMove = 0;
-    let lastInput = performance.now(), nextBlink = 0, blinkUntil = 0, nextIdle = 0, asleep = false, yawned = false, nextSnore = 0;
+    let lastInput = performance.now(), nextBlink = 0, blinkUntil = 0, nextIdle = 0, asleep = false, yawned = false, nextSnore = 0, nextZ = 0;
     let tint = [0, 0, 0], tintTarget = [0, 0, 0], hm = 0, hmTarget = 0;
     let grabbing = false, grabU = .5, grabV = .5, pullX = 0, pullY = 0, pullTX = 0, pullTY = 0, grabStart = 0, grabMoved = 0, grabStage = '';
-    let grumpyAt = 0, lastClick = 0, eyeZone = '', eyeAt = 0, lipsSince = 0, contactHover = false;
+    let grumpyAt = 0, pullAt = 0, pullNext = 0, eyeZone = '', eyeAt = 0, lipsSince = 0, contactHover = false, nextHeart = 0;
     let gazeKey = 'rest', gazeCand = 'rest', gazeCandAt = 0;
     let visible = true, running = false, introAt = 0;
     const fine = window.matchMedia('(pointer: fine)').matches;
+    const WINK_L = host.dataset.winkL || 'winkTeethB', WINK_R = host.dataset.winkR || 'winkTeethA';
 
     const has = (name) => { const c = C[name]; return c !== undefined && c < NCELLS && tex[Math.floor(c / 12)]; };
     const resolve = (name) => { let n = name, k = 0; while (!has(n) && FALLBACK[n] && k++ < 4) n = FALLBACK[n]; return has(n) ? n : 'rest'; };
@@ -251,7 +328,7 @@
             grabMoved = Math.max(grabMoved, Math.hypot(pullTX, pullTY));
         } else if (!asleep) {
             const ez = zone === 'eyeL' ? 'L' : zone === 'eyeR' ? 'R' : '';
-            if (ez && ez !== eyeZone && now - eyeAt > 900) { play([[ez === 'L' ? 'winkL' : 'wink', 650], ['smile', 800]]); eyeAt = now; }
+            if (ez && ez !== eyeZone && now - eyeAt > 900) { play([[ez === 'L' ? WINK_L : WINK_R, 950], ['grin', 700]]); eyeAt = now; }
             eyeZone = ez;
         }
         if (zone === 'lips') { if (!lipsSince) lipsSince = now; } else lipsSince = 0;
@@ -285,28 +362,35 @@
         pullX += (pullTX - pullX) * (grabbing ? .35 : .14); pullY += (pullTY - pullY) * (grabbing ? .35 : .14);
 
         // welcome a moment after arriving: quiet blinks first, then a warm greeting
-        if (introAt && now > introAt) { introAt = 0; if (!queue.length && !asleep) play([['hello', 1400], ['warm', 900], ['wink', 520], ['laugh', 950], ['smile', 800]], true); }
+        if (introAt && now > introAt) { introAt = 0; if (!queue.length && !asleep) play([['softSmile', 1100], ['grin', 1000], ['wink', 520], ['chuckle', 900], ['smile', 900]], true); }
 
         const idleFor = now - lastInput;
         if (!reduce && !asleep && !grabbing && !contactHover) {
             if (idleFor > 24000 && !yawned) { yawned = true; play([['sleepy', 900], ['yawn', 1600], ['sleepy', 900], ['half', 600]]); }
-            else if (idleFor > 27500) { asleep = true; queue = []; nextSnore = now + 1500; }
+            else if (idleFor > 27500) { asleep = true; queue = []; nextSnore = now + 1500; nextZ = now + 600; }
             else if (now > nextIdle && idleFor > 3500 && !introAt) {
                 play(nextIdleSeq(), true);
                 nextIdle = now + 4200 + Math.random() * 3000;
                 if (!fine) { fu = .5 + (Math.random() - .5) * .9; fv = .5 + (Math.random() - .5) * .6; seen = true; lastMove = now; zone = ''; }
             }
         }
-        if (asleep && now > nextSnore) { sfx('snore'); nextSnore = now + 3400; }
+        if (asleep) {
+            if (now > nextSnore) { sfx('snore'); nextSnore = now + 3400; }
+            if (now > nextZ) { fx('zzz'); nextZ = now + 900; }
+        }
+        if (contactHover && now > nextHeart) { fx('hearts'); nextHeart = now + 1100; }
         if (now > nextBlink && !asleep) { blinkUntil = now + 190; nextBlink = now + 2600 + Math.random() * 3600; if (Math.random() < .18) nextBlink = now + 420; }
 
         let want, dur = 110;
-        if (asleep) want = (Math.sin(now / 900) > .985) ? 'half' : 'closed';
+        if (asleep) want = 'closed';
         else if (grabbing) {
-            const t = now - grabStart, m = grabMoved;
-            const st = m < .02 ? (t > 900 ? 'annoyed' : 'grimace') : (t > 3200 ? 'shout' : t > 2200 ? 'clench' : t > 1300 ? 'angry' : t > 550 ? 'annoyed' : 'ouch');
-            if (st !== grabStage) { grabStage = st; sfx(SOUND_OF[st]); }
-            want = st;
+            if (now > pullNext) {
+                if (grabMoved >= .02 || now - grabStart > 650) { grabStage = PULLED[pullAt]; pullAt = (pullAt + 1) % PULLED.length; }
+                else grabStage = 'grimace';
+                pullNext = now + 720;
+                sfx(SOUND_OF[grabStage]); fx(FX_OF[grabStage], grabU, grabV);
+            }
+            want = grabStage;
         } else {
             if (queue.length) {
                 if (!qUntil) qUntil = now + queue[0][1];
@@ -314,7 +398,7 @@
             }
             if (queue.length) {
                 want = queue[0][0];
-                if (qSound && !qSounded) { qSounded = true; sfx(SOUND_OF[want]); }
+                if (!qSounded) { qSounded = true; if (qSound) sfx(SOUND_OF[want]); fx(FX_OF[want]); }
             } else if (contactHover) want = 'hearts';
             else if (lipsSince && now - lipsSince > 120) want = 'kiss';
             else {
@@ -370,7 +454,7 @@
         const now = performance.now();
         pointerAt(e.clientX, e.clientY, now);
         if (!zone) return;
-        grabbing = true; grabU = fu; grabV = fv; grabStart = now; grabMoved = 0; grabStage = '';
+        grabbing = true; grabU = fu; grabV = fv; grabStart = now; grabMoved = 0; grabStage = 'grimace'; pullNext = now + 380;
         host.setPointerCapture && host.setPointerCapture(e.pointerId);
         host.classList.add('grabbing');
         e.preventDefault();
@@ -380,16 +464,16 @@
         const now = performance.now(), held = now - grabStart, moved = grabMoved, where = zoneAt(grabU, grabV);
         grabbing = false; host.classList.remove('grabbing'); grabStage = '';
         if (moved > .025 || held > 600) {
-            play(held > 1500 ? [['angry', 700], ['disappointed', 900], ['pout', 700]] : [['annoyed', 900], ['eyeroll', 700]]);
+            const last = PULLED[(pullAt + PULLED.length - 1) % PULLED.length];
+            play([[last, 600], ['exasperated', 800], ['sulk', 800]]);
             return;
         }
         if (where === 'lips') { play([['tongueSide', 1300], ['cheeky', 700]]); return; }
-        if (where === 'nose') { play([['ouch', 900], ['annoyed', 700]]); return; }
-        if (where === 'eyeL' || where === 'eyeR') { play([['ouch', 700], ['glare', 800]]); return; }
+        if (where === 'nose') { fx('hit', grabU, grabV); play([['ow', 800], ['wince', 700], ['annoyed', 600]]); return; }
+        if (where === 'eyeL' || where === 'eyeR') { fx('hit', grabU, grabV); play([['flinch', 700], ['glare', 800]]); return; }
         if (where === 'brows') { play([['quizzical', 800], ['deadpan', 700]]); return; }
-        if (now - lastClick > 6000) grumpyAt = 0;
-        lastClick = now;
-        play([[GRUMPY[grumpyAt], 1300]]);
+        fx('hit', grabU, grabV);
+        play([[GRUMPY[grumpyAt], 1150]]);
         grumpyAt = (grumpyAt + 1) % GRUMPY.length;
     };
     host.addEventListener('pointerup', release);
@@ -401,7 +485,7 @@
     const contactSel = 'a[href="#contact"], .cf-submit, .cf-direct a';
     document.addEventListener('pointerover', e => {
         const on = !!(e.target.closest && e.target.closest(contactSel));
-        if (on && !contactHover) { contactHover = true; wake(performance.now()); queue = []; sfx('hearts'); }
+        if (on && !contactHover) { contactHover = true; wake(performance.now()); queue = []; sfx('hearts'); nextHeart = 0; }
         else if (!on && contactHover) { contactHover = false; play([['smile', 700]], true); }
     }, { passive: true });
 
@@ -419,7 +503,7 @@
                 activeOrb = orb; orb.setAttribute('aria-pressed', 'true');
                 const c = getComputedStyle(orb).getPropertyValue('--c').trim() || '#3ee08f';
                 tintTarget = hex(c); hmTarget = 1;
-                play([['shock', 600], ['up', 500], ['admire', 1300], ['delight', 900], ['warm', 700]]);
+                play([['stars', 650], ['up', 500], ['admire', 1200], ['satisfied', 900]]);
             }
             kick();
         });
@@ -435,6 +519,7 @@
     };
     const begin = () => loadSheet(0).then(() => {
         host.appendChild(canvas);
+        host.appendChild(fxLayer);
         size();
         if ('ResizeObserver' in window) new ResizeObserver(size).observe(host);
         else window.addEventListener('resize', size);
