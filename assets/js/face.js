@@ -6,40 +6,49 @@
     if (!stage || !host) return;
     const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const BASE = host.dataset.base || 'assets/images/face/', VER = host.dataset.v || '1';
-    const NSHEETS = +(host.dataset.sheets || 4), NCELLS = +(host.dataset.cells || 37);
+    const NSHEETS = +(host.dataset.sheets || 7), NCELLS = +(host.dataset.cells || 73);
     const COLS = 4, ROWS = 3;
     const C = {
         rest: 0, right: 1, left: 2, up: 3, down: 4, closed: 5, half: 6, smile: 7, laugh: 8, wink: 9, shock: 10, smirk: 11,
         upR: 12, upL: 13, downL: 14, downR: 15, nose: 16, brows: 17, ouch: 18, annoyed: 19, angry: 20, shout: 21, disgust: 22, sad: 23,
         tongue: 24, kiss: 25, bigLaugh: 26, yawn: 27, think: 28, skeptic: 29, shy: 30, puff: 31, grimace: 32, dizzy: 33, proud: 34, relief: 35,
-        winkL: 36, hearts: 37, stars: 38, tongueSide: 39, cheeky: 40, admire: 41, delight: 42, eyeroll: 43, glare: 44, clench: 45, pout: 46, sigh: 47, warn: 48
+        winkL: 36, hearts: 37, stars: 38, tongueSide: 39, cheeky: 40, admire: 41, delight: 42, eyeroll: 43, glare: 44, clench: 45, pout: 46, sigh: 47, warn: 48,
+        hello: 49, warm: 50, browPlay: 51, wow: 52, sly: 53, bored: 54, blush: 55, hardLaugh: 56, glance: 57, happyGasp: 58, content: 59, focused: 60
     };
     const FALLBACK = {
+        hello: 'smile', warm: 'smile', browPlay: 'skeptic', wow: 'shock', sly: 'smirk', bored: 'half', blush: 'shy', hardLaugh: 'bigLaugh', glance: 'smirk', happyGasp: 'shock', content: 'relief', focused: 'proud',
         winkL: 'wink', hearts: 'bigLaugh', stars: 'shock', tongueSide: 'tongue', cheeky: 'proud', admire: 'proud', delight: 'laugh',
         eyeroll: 'annoyed', glare: 'angry', clench: 'grimace', pout: 'sad', sigh: 'relief', warn: 'skeptic',
+        grin: 'smile', softSmile: 'smile', sly: 'smirk', ooh: 'shock', sideGlance: 'left', narrow: 'skeptic', squintSmile: 'smile', happyOh: 'laugh', glanceSmile: 'smile', delightOh: 'laugh', bliss: 'relief', quizzical: 'skeptic',
+        bellyLaugh: 'bigLaugh', mindBlown: 'shock', thinkHard: 'think', deadpan: 'rest', nervous: 'grimace', sleepy: 'half', startled: 'shock', chuckle: 'laugh', whistle: 'kiss', disappointed: 'sad', wow: 'shock', satisfied: 'proud',
         upR: 'up', upL: 'up', downL: 'down', downR: 'down', nose: 'down', brows: 'up', ouch: 'closed', annoyed: 'smirk', angry: 'smirk',
         shout: 'shock', disgust: 'smirk', sad: 'rest', tongue: 'laugh', kiss: 'smile', bigLaugh: 'laugh', yawn: 'shock', think: 'up',
         skeptic: 'smirk', shy: 'smile', puff: 'rest', grimace: 'smile', dizzy: 'half', proud: 'smile', relief: 'closed'
     };
     const IDLE = [
-        [['think', 1400], ['up', 500], ['smile', 900]],
-        [['smile', 1300]],
-        [['left', 650], ['right', 650], ['skeptic', 1000]],
-        [['smirk', 1100], ['wink', 450]],
-        [['shy', 1200], ['down', 600]],
+        [['softSmile', 1300], ['glanceSmile', 900]],
+        [['think', 1200], ['thinkHard', 900], ['ooh', 600], ['satisfied', 1000]],
+        [['sideGlance', 800], ['right', 600], ['quizzical', 1100]],
+        [['sly', 1100], ['wink', 450], ['squintSmile', 800]],
+        [['shy', 1100], ['down', 500], ['softSmile', 900]],
+        [['whistle', 1400], ['up', 500], ['satisfied', 900]],
         [['proud', 1300]],
         [['puff', 900], ['relief', 900]],
-        [['upL', 600], ['think', 1100], ['smile', 800]],
-        [['cheeky', 1100]],
+        [['upL', 600], ['think', 1100], ['happyOh', 800], ['smile', 700]],
+        [['cheeky', 1100], ['chuckle', 900]],
+        [['narrow', 900], ['deadpan', 900], ['grin', 900]],
+        [['wow', 800], ['delightOh', 900], ['bliss', 900]],
         [['kiss', 800], ['shy', 900]]
     ];
+    const bag = (list) => { let pool = []; return () => { if (!pool.length) pool = list.map((_, i) => i).sort(() => Math.random() - .5); return list[pool.pop()]; }; };
+    const nextIdleSeq = bag(IDLE);
     // every click on the face shows the next one; never the same twice in a row, loops after the last
-    const GRUMPY = ['skeptic', 'annoyed', 'eyeroll', 'disgust', 'glare', 'angry', 'clench', 'pout', 'shout', 'warn', 'sad', 'dizzy'];
+    const GRUMPY = ['quizzical', 'skeptic', 'annoyed', 'eyeroll', 'deadpan', 'disgust', 'glare', 'disappointed', 'angry', 'clench', 'pout', 'nervous', 'shout', 'warn', 'sad', 'dizzy'];
     const SOUND_OF = {
         wink: 'wink', winkL: 'wink', kiss: 'kiss', tongue: 'blep', tongueSide: 'blep', ouch: 'ouch', shout: 'shout', yawn: 'yawn',
         shock: 'gasp', stars: 'gasp', laugh: 'laugh', bigLaugh: 'laugh', delight: 'laugh', hearts: 'hearts', admire: 'sparkle',
         dizzy: 'dizzy', sad: 'aww', pout: 'aww', angry: 'grrr', clench: 'grrr', glare: 'hmph', annoyed: 'hmph', eyeroll: 'hmph',
-        disgust: 'ugh', warn: 'hmph', skeptic: 'hmm', grimace: 'ugh'
+        disgust: 'ugh', warn: 'hmph', skeptic: 'hmm', grimace: 'ugh', hardLaugh: 'laugh', happyGasp: 'gasp', wow: 'gasp'
     };
 
     /* ---------- Sound (synthesised, tiny, optional) ---------- */
@@ -95,7 +104,9 @@
             sparkle: () => { [0, .07, .14, .21].forEach((d, i) => tone(1500 + i * 280, 1700 + i * 300, .14, 'sine', .14, d)); },
             dizzy: () => { tone(700, 300, .6, 'sine', .14, 0, 9); },
             aww: () => { tone(420, 260, .4, 'triangle', .16, 0, 5); },
-            pop: () => { tone(260, 120, .06, 'sine', .3); }
+            pop: () => { tone(260, 120, .06, 'sine', .3); },
+            ooh: () => { tone(330, 520, .32, 'sine', .2, 0, 5); },
+            whistle: () => { tone(1250, 1650, .22, 'sine', .14, 0, 7); tone(1650, 1200, .3, 'sine', .14, .24, 7); }
         };
         return {
             play(name) { if (on && LIB[name]) try { LIB[name](); } catch (e) {} },
@@ -211,7 +222,7 @@
     function play(seq, quiet) { queue = seq.slice(); qUntil = 0; qSound = !quiet; qSounded = false; }
     function wake(now) {
         lastInput = now; yawned = false;
-        if (asleep) { asleep = false; play([['shock', 520], ['dizzy', 480], ['half', 160]]); }
+        if (asleep) { asleep = false; play([['startled', 600], ['mindBlown', 450], ['nervous', 700]]); }
         nextIdle = now + 6000 + Math.random() * 4000;
     }
 
@@ -274,14 +285,14 @@
         pullX += (pullTX - pullX) * (grabbing ? .35 : .14); pullY += (pullTY - pullY) * (grabbing ? .35 : .14);
 
         // welcome a moment after arriving: quiet blinks first, then a warm greeting
-        if (introAt && now > introAt) { introAt = 0; if (!queue.length && !asleep) play([['smile', 1300], ['wink', 520], ['laugh', 950], ['smile', 900]], true); }
+        if (introAt && now > introAt) { introAt = 0; if (!queue.length && !asleep) play([['hello', 1400], ['warm', 900], ['wink', 520], ['laugh', 950], ['smile', 800]], true); }
 
         const idleFor = now - lastInput;
         if (!reduce && !asleep && !grabbing && !contactHover) {
-            if (idleFor > 24000 && !yawned) { yawned = true; play([['yawn', 1600], ['half', 700]]); }
+            if (idleFor > 24000 && !yawned) { yawned = true; play([['sleepy', 900], ['yawn', 1600], ['sleepy', 900], ['half', 600]]); }
             else if (idleFor > 27500) { asleep = true; queue = []; nextSnore = now + 1500; }
             else if (now > nextIdle && idleFor > 3500 && !introAt) {
-                play(IDLE[Math.floor(Math.random() * IDLE.length)], true);
+                play(nextIdleSeq(), true);
                 nextIdle = now + 4200 + Math.random() * 3000;
                 if (!fine) { fu = .5 + (Math.random() - .5) * .9; fv = .5 + (Math.random() - .5) * .6; seen = true; lastMove = now; zone = ''; }
             }
@@ -369,12 +380,13 @@
         const now = performance.now(), held = now - grabStart, moved = grabMoved, where = zoneAt(grabU, grabV);
         grabbing = false; host.classList.remove('grabbing'); grabStage = '';
         if (moved > .025 || held > 600) {
-            play(held > 1500 ? [['angry', 700], ['annoyed', 900], ['sad', 700]] : [['annoyed', 900], ['skeptic', 700]]);
+            play(held > 1500 ? [['angry', 700], ['disappointed', 900], ['pout', 700]] : [['annoyed', 900], ['eyeroll', 700]]);
             return;
         }
         if (where === 'lips') { play([['tongueSide', 1300], ['cheeky', 700]]); return; }
         if (where === 'nose') { play([['ouch', 900], ['annoyed', 700]]); return; }
         if (where === 'eyeL' || where === 'eyeR') { play([['ouch', 700], ['glare', 800]]); return; }
+        if (where === 'brows') { play([['quizzical', 800], ['deadpan', 700]]); return; }
         if (now - lastClick > 6000) grumpyAt = 0;
         lastClick = now;
         play([[GRUMPY[grumpyAt], 1300]]);
@@ -407,7 +419,7 @@
                 activeOrb = orb; orb.setAttribute('aria-pressed', 'true');
                 const c = getComputedStyle(orb).getPropertyValue('--c').trim() || '#3ee08f';
                 tintTarget = hex(c); hmTarget = 1;
-                play([['shock', 600], ['up', 550], ['admire', 1300], ['smile', 700]]);
+                play([['shock', 600], ['up', 500], ['admire', 1300], ['delight', 900], ['warm', 700]]);
             }
             kick();
         });
