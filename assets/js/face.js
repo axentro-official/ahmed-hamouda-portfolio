@@ -119,13 +119,18 @@
         if (name === shown) return;
         shown = name;
         const cur = layers[front], next = layers[1 - front];
-        if (name === 'rest') { cur.classList.remove('on'); next.classList.remove('on'); return; }
+        if (name === 'rest') { clearTimeout(cur._off); clearTimeout(next._off); cur.classList.remove('on'); next.classList.remove('on'); return; }
         const c = CELL[name];
         next.style.backgroundImage = 'url("' + c.url + '")';
         next.style.backgroundPosition = c.pos;
         next.style.backgroundSize = c.size;
+        // the new expression fades in ON TOP of the old one, which stays fully visible underneath
+        // until the fade is done; so the plain head (open eyes) never shows through mid-swap
+        clearTimeout(next._off);
+        next.style.zIndex = 2; cur.style.zIndex = 1;
         next.classList.add('on');
-        cur.classList.remove('on');
+        clearTimeout(cur._off);
+        cur._off = setTimeout(() => cur.classList.remove('on'), 160);
         front = 1 - front;
     }
 

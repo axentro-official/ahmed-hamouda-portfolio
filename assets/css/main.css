@@ -259,7 +259,7 @@ p { margin: 0; }
     background: no-repeat 0 0 / 500% 300%; opacity: 0; transition: opacity .12s linear; pointer-events: none;
 }
 .face-x.on { opacity: 1; }
-.face-hair { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity .45s ease; pointer-events: none; }
+.face-hair { position: absolute; inset: 0; z-index: 3; width: 100%; height: 100%; opacity: 0; transition: opacity .45s ease; pointer-events: none; }
 .face-hair.on { opacity: 1; }
 .orb[aria-pressed="true"] { box-shadow: inset 0 1.5px 0 rgba(255,255,255,.6), 0 0 0 3px #fff, 0 0 0 6px var(--c), 0 0 40px 4px var(--c); }
 .face-shadow { position: absolute; left: 31%; right: 31%; bottom: 7%; height: 6%; border-radius: 50%; background: radial-gradient(closest-side, rgba(0,0,0,.45), transparent); filter: blur(4px); animation: shadow-breathe 6.5s ease-in-out infinite; }
