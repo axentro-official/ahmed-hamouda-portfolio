@@ -10,10 +10,10 @@
 
     /* ---------- sheets: 5 columns x 3 rows of patches, all cut from the same head ---------- */
     const SHEETS = [
-        { url: head.dataset.sheet, cells: ['right', 'left', 'up', 'upLeft', 'upRight', 'down', 'downLeft',
+        { url: head.dataset.sheet, rows: 3, cells: ['right', 'left', 'up', 'upLeft', 'upRight', 'down', 'downLeft',
             'blink', 'smile', 'bigSmile', 'laugh', 'wink', 'think', 'surprised', 'smirk'] }
     ];
-    if (head.dataset.sheet2) SHEETS.push({ url: head.dataset.sheet2, cells: (head.dataset.cells2 || '').split(',') });
+    if (head.dataset.sheet2) SHEETS.push({ url: head.dataset.sheet2, rows: +(head.dataset.rows2 || 3), cells: (head.dataset.cells2 || '').split(',') });
     const CELL = {};
     // heart eyes are drawn over the lenses; under them he simply beams
     const STAND_IN = { heartEyes: 'bigSmile' };
@@ -38,6 +38,7 @@
         const c = CELL[name];
         next.style.backgroundImage = 'url("' + c.url + '")';
         next.style.backgroundPosition = c.pos;
+        next.style.backgroundSize = c.size;
         next.classList.add('on');
         cur.classList.remove('on');
         front = 1 - front;
@@ -82,11 +83,16 @@
         [['surprised', 380], ['annoyed', 1100], ['smirk', 600]],
         [['ouch', 420], ['angry', 1100], ['smile', 600]],
         [['skeptic', 1300], ['smile', 500]],
-        [['annoyed', 800], ['angry', 900], ['smirk', 600]]
+        [['annoyed', 800], ['angry', 900], ['smirk', 600]],
+        [['eyeroll', 1100], ['smirk', 600]]
     ]);
 
+    let lastAct = 0, yawned = false;
+    const act = () => { lastAct = now(); yawned = false; };
     function tick() {
         const t = now();
+        // nobody has moved for a while: he gets bored and yawns (once per quiet spell)
+        if (!yawned && !hold && !love && t - lastAct > 25000) { yawned = true; idleAt = t + 9000; play([['yawn', 1700], ['blink', 260], ['smile', 900]]); return; }
         if (t > blinkAt) { blinkAt = t + 2600 + Math.random() * 3600; blink(); }
         if (t > idleAt && !hold && !part && !love) { idleAt = t + 7000 + Math.random() * 6000; play(nextIdle()); }
     }
@@ -107,7 +113,7 @@
     const PART = { lips: 'kiss', eyeA: 'winkTongueL', eyeB: 'winkTongueR', nose: 'cross' };
 
     /* ---------- the eyes follow the pointer ---------- */
-    let zone = '';
+    let zone = '', spinPrev = null, spinSum = 0, spinT = 0, dizzyUntil = 0;
     function look(x, y) {
         const r = head.getBoundingClientRect();
         // direction from the point between his eyes, in all 8 directions
@@ -124,6 +130,17 @@
                 : a > -157.5 && a <= -112.5 ? 'upLeft'
                 : a > -112.5 && a <= -67.5 ? 'up' : 'upRight';
         }
+        // circling the pointer fast around his head makes him dizzy
+        const ang = Math.atan2(dy, dx), t = now();
+        if (spinPrev !== null && far < r.width * 1.6) {
+            let d = ang - spinPrev; if (d > Math.PI) d -= 2 * Math.PI; if (d < -Math.PI) d += 2 * Math.PI;
+            if (t - spinT > 900) spinSum = 0;
+            spinSum += d; spinT = t;
+            if (Math.abs(spinSum) > Math.PI * 4 && t > dizzyUntil) { spinSum = 0; dizzyUntil = t + 4000; play([['dizzy', 1900], ['blink', 220], ['smile', 700]]); }
+        }
+        spinPrev = ang;
+        if (yawned && t - lastAct > 20000) play([['surprised', 450], ['smile', 800]]);   // woken up
+        act();
         const k = Math.min(1, far / 600);
         head.style.setProperty('--ry', (dx / (far || 1) * k * 7).toFixed(2) + 'deg');
         head.style.setProperty('--rx', (-dy / (far || 1) * k * 5).toFixed(2) + 'deg');
@@ -206,7 +223,7 @@
     function start() {
         ready = true;
         stage.classList.add('face-ready');
-        blinkAt = now() + 1800; idleAt = now() + 5000;
+        blinkAt = now() + 1800; idleAt = now() + 5000; lastAct = now();
         if (reduce) return;
         let vis = true;
         new IntersectionObserver(([e]) => { vis = e.isIntersecting; }).observe(stage);
@@ -222,16 +239,21 @@
                 head.style.setProperty('--ry', '0deg'); head.style.setProperty('--rx', '0deg');
             });
         }
+        let pokes = [];
+        head.addEventListener('dblclick', e => { e.preventDefault(); pokes = []; play([['mindBlown', 1400], ['amazed', 900], ['bigSmile', 700]]); });
         head.addEventListener('click', e => {
+            act();
             const z = zoneAt(e.clientX, e.clientY);
-            if (z === 'lips') play([['tongue', 1400]]);
+            const t = now(); pokes = pokes.filter(p => t - p < 2600); pokes.push(t);
+            if (pokes.length >= 4) { pokes = []; play([['shout', 1300], ['annoyed', 900], ['smile', 500]]); }
+            else if (z === 'lips') play([['tongue', 1400]]);
             else if (z === 'eyeA' || z === 'eyeB') play([['ouch', 600], ['annoyed', 900]]);
             else play(nextPoke());
             idleAt = now() + 8000;
         });
         document.querySelectorAll('.hero-ctas .btn').forEach(b => {
             const isContact = /\/contact$/.test(b.getAttribute('href') || '');
-            b.addEventListener('pointerenter', () => { if (!fine) return; if (isContact) contactOn(true); else play([['smile', 1200]]); });
+            b.addEventListener('pointerenter', () => { if (!fine) return; if (isContact) contactOn(true); else if (/\/projects$/.test(b.getAttribute('href') || '')) play([['amazed', 1400]]); else play([['smile', 1200]]); });
             b.addEventListener('pointerleave', () => { if (isContact) contactOn(false); });
             b.addEventListener('focus', () => { if (isContact) contactOn(true); else play([['smile', 1000]]); });
             b.addEventListener('blur', () => { if (isContact) contactOn(false); });
@@ -247,7 +269,7 @@
     const go = () => {
         SHEETS.forEach((s, k) => {
             loadImg(s.url).then(() => {
-                s.cells.forEach((n, i) => { if (n) CELL[n] = { url: s.url, pos: ((i % 5) * 25) + '% ' + (Math.floor(i / 5) * 50) + '%' }; });
+                s.cells.forEach((n, i) => { if (n) CELL[n] = { url: s.url, size: '500% ' + (s.rows * 100) + '%', pos: ((i % 5) * 25) + '% ' + (Math.floor(i / 5) * 100 / (s.rows - 1)) + '%' }; });
                 if (k === 0) start();
             }).catch(() => {});
         });

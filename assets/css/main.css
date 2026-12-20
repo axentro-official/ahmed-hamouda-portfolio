@@ -182,13 +182,20 @@ p { margin: 0; }
 .hb-grid {
     position: absolute; inset: 0;
     background-image: linear-gradient(to right, var(--grid-line) 1px, transparent 1px), linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
-    background-size: 56px 56px; background-position: center top;
+    background-size: 44px 44px; background-position: center top;
     -webkit-mask-image: radial-gradient(70% 60% at 50% 32%, #000 0%, rgba(0,0,0,.55) 45%, transparent 80%);
     mask-image: radial-gradient(70% 60% at 50% 32%, #000 0%, rgba(0,0,0,.55) 45%, transparent 80%);
 }
 .hb-spot { position: absolute; left: 50%; top: clamp(150px, 26vw, 330px); width: min(110vw, 900px); aspect-ratio: 1; translate: -50% -50%; background: radial-gradient(closest-side, var(--spot) 0%, transparent 70%); }
-:root { --grid-line: rgba(148, 178, 230, .075); --spot: rgba(90, 150, 255, .16); }
-[data-theme="light"] { --grid-line: rgba(30, 60, 120, .07); --spot: rgba(255, 255, 255, .9); }
+:root { --grid-line: rgba(148, 178, 230, .06); --spot: rgba(90, 150, 255, .16); --ring: rgba(150, 190, 255, .09); --beam: rgba(140, 190, 255, .10); }
+/* a soft beam of light from the top, concentric rings around the portrait, and a fine film grain */
+.hb-beam { position: absolute; left: 50%; top: -10%; width: min(90vw, 760px); height: 85%; translate: -50% 0; background: conic-gradient(from 180deg at 50% 0%, transparent 160deg, var(--beam) 180deg, transparent 200deg); filter: blur(18px); }
+.hb-rings { position: absolute; left: 50%; top: clamp(150px, 26vw, 330px); width: min(130vw, 1100px); aspect-ratio: 1; translate: -50% -50%;
+    background: repeating-radial-gradient(circle at center, transparent 0 79px, var(--ring) 80px 81px);
+    -webkit-mask-image: radial-gradient(circle, #000 22%, transparent 68%); mask-image: radial-gradient(circle, #000 22%, transparent 68%); }
+.hb-noise { position: absolute; inset: 0; opacity: .035;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); }
+[data-theme="light"] { --grid-line: rgba(30, 60, 120, .06); --spot: rgba(255, 255, 255, .9); --ring: rgba(40, 80, 160, .08); --beam: rgba(255, 255, 255, .7); }
 [data-theme="light"] .hb-aurora { opacity: .28; }
 @media (prefers-reduced-motion: reduce) { .hb-aurora { animation: none; } }
 @media (hover: none) { .hb-aurora { filter: blur(60px); } }
