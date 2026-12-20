@@ -15,9 +15,8 @@
     ];
     if (head.dataset.sheet2) SHEETS.push({ url: head.dataset.sheet2, cells: (head.dataset.cells2 || '').split(',') });
     const CELL = {};
-    // until the second sheet adds them, these reactions borrow the closest real expression
-    const STAND_IN = { kiss: 'smile', tongue: 'laugh', winkTongueL: 'wink', winkTongueR: 'wink',
-        annoyed: 'smirk', angry: 'surprised', ouch: 'blink', skeptic: 'smirk', heartEyes: 'bigSmile' };
+    // heart eyes are drawn over the lenses; under them he simply beams
+    const STAND_IN = { heartEyes: 'bigSmile' };
     const resolve = n => CELL[n] ? n : (STAND_IN[n] && CELL[STAND_IN[n]] ? STAND_IN[n] : 'rest');
 
     const layers = [0, 1].map(() => {

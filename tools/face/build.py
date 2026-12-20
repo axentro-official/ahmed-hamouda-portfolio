@@ -26,4 +26,9 @@ for k in range(1,16):
     A=load(k)[Y0:Y0+H,X0:X0+W].copy(); A[...,3]*=m
     r,c=divmod(k-1,5); sheet[r*H:(r+1)*H,c*W:(c+1)*W]=A
 Image.fromarray(sheet.round().clip(0,255).astype(np.uint8)).save('out2_sheet.webp',quality=82,method=6)
-for f_ in ['out2_rest.webp','out2_sheet.webp','out2_rest.png']: print(f_,os.path.getsize(f_)//1024)
+sheet=np.zeros((H*3,W*5,4),np.float32)
+for j,k in enumerate(range(16,24)):
+    A=load(k)[Y0:Y0+H,X0:X0+W].copy(); A[...,3]*=m
+    r,c=divmod(j,5); sheet[r*H:(r+1)*H,c*W:(c+1)*W]=A
+Image.fromarray(sheet.round().clip(0,255).astype(np.uint8)).save('out2_sheet2.webp',quality=82,method=6)
+for f_ in ['out2_rest.webp','out2_sheet.webp','out2_sheet2.webp','out2_rest.png']: print(f_,os.path.getsize(f_)//1024)
