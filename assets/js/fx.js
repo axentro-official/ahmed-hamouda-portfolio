@@ -14,44 +14,37 @@
         orbitRO.observe(stage);
     }
 
-    /* ---------- Starfield ---------- */
+    /* ---------- Starfield ----------
+       Two still layers of stars, drawn once; the twinkle is a CSS cross-fade between them,
+       so it runs on the compositor and costs the main thread nothing. */
     const cv = document.getElementById('hero-stars');
     if (cv && cv.getContext) {
-        const cx = cv.getContext('2d');
-        let stars = [];
-        let w = 0, h = 0;
         const host = cv.parentElement;
-        cv.style.position = 'absolute'; cv.style.inset = '0';
-        cv.style.width = '100%'; cv.style.height = '100%'; cv.style.pointerEvents = 'none';
+        const cv2 = cv.cloneNode(); cv2.removeAttribute('id'); cv2.classList.add('hero-stars-b');
+        cv.after(cv2);
+        let w = 0, h = 0;
+        const paint = () => {
+            const light = document.documentElement.getAttribute('data-theme') === 'light';
+            const dp = Math.min(window.devicePixelRatio || 1, 2);
+            const n = Math.min(240, Math.round(w * h / 7000));
+            [cv, cv2].forEach((c) => {
+                c.width = Math.round(w * dp); c.height = Math.round(h * dp);
+                const cx = c.getContext('2d');
+                cx.setTransform(dp, 0, 0, dp, 0, 0);
+                cx.fillStyle = light ? '#5b7bb0' : '#d4e6ff';
+                for (let i = 0; i < n / 2; i++) {
+                    cx.globalAlpha = 0.25 + Math.random() * 0.6;
+                    cx.beginPath(); cx.arc(Math.random() * w, Math.random() * h, Math.random() * 1.3 + 0.2, 0, 6.283); cx.fill();
+                }
+            });
+        };
         const size = () => {
-            // Measure the hero, never the canvas itself, so resizing the
-            // canvas can't feed back into the observer.
             const nw = host.clientWidth, nh = host.clientHeight;
             if (!nw || !nh || (nw === w && nh === h)) return;
-            const dp = Math.min(window.devicePixelRatio || 1, 2);
-            w = nw; h = nh;
-            cv.width = Math.round(w * dp); cv.height = Math.round(h * dp);
-            cx.setTransform(dp, 0, 0, dp, 0, 0);
-            stars = Array.from({ length: Math.min(600, Math.round(w * h / 4500)) }, () => ({
-                x: Math.random() * w, y: Math.random() * h, r: Math.random() * 1.3 + 0.2, p: Math.random() * 6
-            }));
-            draw(0);
+            w = nw; h = nh; paint();
         };
-        const draw = (t) => {
-            cx.clearRect(0, 0, w, h);
-            const light = document.documentElement.getAttribute('data-theme') === 'light';
-            cx.fillStyle = light ? '#5b7bb0' : '#d4e6ff';
-            for (const s of stars) {
-                cx.globalAlpha = 0.2 + 0.6 * Math.abs(Math.sin(s.p + t / 1500));
-                cx.beginPath(); cx.arc(s.x, s.y, s.r, 0, 6.283); cx.fill();
-            }
-        };
-        let visible = true;
-        const loop = (t) => { if (visible) draw(t); requestAnimationFrame(loop); };
-        const starRO = new ResizeObserver(size); starRO.observe(host);
-        const starIO = new IntersectionObserver(([e]) => { visible = e.isIntersecting; });
-        starIO.observe(cv);
-        if (!reduce) requestAnimationFrame(loop);
+        new ResizeObserver(size).observe(host);
+        new MutationObserver(() => { if (w) paint(); }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
     }
 
     /* ---------- Counting stats ----------
