@@ -22,12 +22,12 @@ for i in range(f):
 rest=load(0).round().clip(0,255).astype(np.uint8)
 Image.fromarray(rest).save('out2_rest.webp',quality=86,method=6); Image.fromarray(rest).save('out2_rest.png',optimize=True)
 sheet=np.zeros((H*3,W*5,4),np.float32)
-for k in range(1,16):
+for j,k in enumerate([2,1,3,28,29,24,25,8,9,10,11,12,13,14,15]):
     A=load(k)[Y0:Y0+H,X0:X0+W].copy(); A[...,3]*=m
-    r,c=divmod(k-1,5); sheet[r*H:(r+1)*H,c*W:(c+1)*W]=A
+    r,c=divmod(j,5); sheet[r*H:(r+1)*H,c*W:(c+1)*W]=A
 Image.fromarray(sheet.round().clip(0,255).astype(np.uint8)).save('out2_sheet.webp',quality=82,method=6)
 sheet=np.zeros((H*3,W*5,4),np.float32)
-for j,k in enumerate(range(16,24)):
+for j,k in enumerate([16,17,18,19,20,21,22,23,26,27]):
     A=load(k)[Y0:Y0+H,X0:X0+W].copy(); A[...,3]*=m
     r,c=divmod(j,5); sheet[r*H:(r+1)*H,c*W:(c+1)*W]=A
 Image.fromarray(sheet.round().clip(0,255).astype(np.uint8)).save('out2_sheet2.webp',quality=82,method=6)

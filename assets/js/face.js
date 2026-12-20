@@ -98,23 +98,27 @@
         if (Math.hypot((u - .351) * 1.28, v - .487) < .075) return 'eyeA';   // the eye on the viewer's left
         if (Math.hypot((u - .649) * 1.28, v - .487) < .075) return 'eyeB';   // the eye on the viewer's right
         if (Math.abs(u - .5) < .12 && Math.abs(v - .695) < .045) return 'lips';
+        if (Math.abs(u - .5) < .065 && v > .385 && v < .63) return 'nose';    // the nose and the gap between the brows
         if (u > .08 && u < .92 && v > .02 && v < .96) return 'face';
         return '';
     };
-    // hovering the lips purses them; hovering an eye winks it and sticks the tongue out to the other side
-    const PART = { lips: 'kiss', eyeA: 'winkTongueL', eyeB: 'winkTongueR' };
+    // hovering the lips purses them; an eye winks it and sticks the tongue out to the other side;
+    // the nose or the gap between the brows makes him look at the pointer cross-eyed
+    const PART = { lips: 'kiss', eyeA: 'winkTongueL', eyeB: 'winkTongueR', nose: 'cross' };
 
     /* ---------- the eyes follow the pointer ---------- */
     let zone = '';
     function look(x, y) {
         const r = head.getBoundingClientRect();
-        const dx = x - (r.left + r.width / 2), dy = y - (r.top + r.height * .45);
+        // direction from the point between his eyes, in all 8 directions
+        const dx = x - (r.left + r.width / 2), dy = y - (r.top + r.height * .487);
         const far = Math.hypot(dx, dy);
         let g = 'rest';
-        if (far > r.width * .45) {
-            const a = Math.atan2(dy, dx) * 180 / Math.PI;
+        if (far > r.width * .14) {
+            const a = Math.atan2(dy, dx) * 180 / Math.PI;      // 0 = right, 90 = down
             g = a > -22.5 && a <= 22.5 ? 'right'
-                : a > 22.5 && a <= 112.5 ? 'down'
+                : a > 22.5 && a <= 67.5 ? 'downRight'
+                : a > 67.5 && a <= 112.5 ? 'down'
                 : a > 112.5 && a <= 157.5 ? 'downLeft'
                 : a > 157.5 || a <= -157.5 ? 'left'
                 : a > -157.5 && a <= -112.5 ? 'upLeft'

@@ -14,39 +14,6 @@
         orbitRO.observe(stage);
     }
 
-    /* ---------- Starfield ----------
-       Two still layers of stars, drawn once; the twinkle is a CSS cross-fade between them,
-       so it runs on the compositor and costs the main thread nothing. */
-    const cv = document.getElementById('hero-stars');
-    if (cv && cv.getContext) {
-        const host = cv.parentElement;
-        const cv2 = cv.cloneNode(); cv2.removeAttribute('id'); cv2.classList.add('hero-stars-b');
-        cv.after(cv2);
-        let w = 0, h = 0;
-        const paint = () => {
-            const light = document.documentElement.getAttribute('data-theme') === 'light';
-            const dp = Math.min(window.devicePixelRatio || 1, 2);
-            const n = Math.min(240, Math.round(w * h / 7000));
-            [cv, cv2].forEach((c) => {
-                c.width = Math.round(w * dp); c.height = Math.round(h * dp);
-                const cx = c.getContext('2d');
-                cx.setTransform(dp, 0, 0, dp, 0, 0);
-                cx.fillStyle = light ? '#5b7bb0' : '#d4e6ff';
-                for (let i = 0; i < n / 2; i++) {
-                    cx.globalAlpha = 0.25 + Math.random() * 0.6;
-                    cx.beginPath(); cx.arc(Math.random() * w, Math.random() * h, Math.random() * 1.3 + 0.2, 0, 6.283); cx.fill();
-                }
-            });
-        };
-        const size = () => {
-            const nw = host.clientWidth, nh = host.clientHeight;
-            if (!nw || !nh || (nw === w && nh === h)) return;
-            w = nw; h = nh; paint();
-        };
-        new ResizeObserver(size).observe(host);
-        new MutationObserver(() => { if (w) paint(); }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
-    }
-
     /* ---------- Counting stats ----------
        Each number counts up once, the first time its card scrolls into
        view, and lands on the exact figure written in the HTML.        */
