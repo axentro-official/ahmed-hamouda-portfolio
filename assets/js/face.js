@@ -14,6 +14,7 @@
             'blink', 'smile', 'bigSmile', 'laugh', 'wink', 'think', 'surprised', 'smirk'] }
     ];
     if (head.dataset.sheet2) SHEETS.push({ url: head.dataset.sheet2, rows: +(head.dataset.rows2 || 3), cells: (head.dataset.cells2 || '').split(',') });
+    if (head.dataset.sheet3) SHEETS.push({ url: head.dataset.sheet3, rows: +(head.dataset.rows3 || 3), cells: (head.dataset.cells3 || '').split(',') });
     const CELL = {};
     // heart eyes are drawn over the lenses; under them he simply beams
     const STAND_IN = { heartEyes: 'bigSmile' };
@@ -64,8 +65,11 @@
     }
     const blink = () => {
         if (hold || part || love) return;
-        show('blink');
-        setTimeout(() => { if (!hold) settle(); }, 130);
+        const half = CELL.halfBlink ? 'halfBlink' : 'blink';
+        show(half);
+        setTimeout(() => { if (!hold) show('blink'); }, 55);
+        setTimeout(() => { if (!hold) show(half); }, 150);
+        setTimeout(() => { if (!hold) settle(); }, 210);
     };
     const bag = list => { let pool = []; return () => { if (!pool.length) pool = list.map((_, i) => i).sort(() => Math.random() - .5); return list[pool.pop()]; }; };
 
@@ -76,7 +80,12 @@
         [['smirk', 1300]],
         [['smile', 1400], ['wink', 380], ['smile', 600]],
         [['downLeft', 800], ['upRight', 800], ['surprised', 700], ['bigSmile', 1000]],
-        [['upLeft', 900], ['think', 1300]]
+        [['upLeft', 900], ['think', 1300]],
+        [['upRight', 600], ['whistle', 1700], ['smile', 600]],
+        [['cheeky', 1300], ['wink', 380], ['chuckle', 900]],
+        [['grin', 1400]],
+        [['sideEye', 1100], ['right', 700], ['chuckle', 900]],
+        [['proud', 1500], ['smile', 600]]
     ]);
     // a click on the face (away from the eyes and lips): he is not pleased, then lets it go
     const nextPoke = bag([
@@ -84,7 +93,10 @@
         [['ouch', 420], ['angry', 1100], ['smile', 600]],
         [['skeptic', 1300], ['smile', 500]],
         [['annoyed', 800], ['angry', 900], ['smirk', 600]],
-        [['eyeroll', 1100], ['smirk', 600]]
+        [['eyeroll', 1100], ['smirk', 600]],
+        [['disgust', 900], ['deadpan', 900], ['smile', 500]],
+        [['sideEye', 1000], ['pout', 900], ['smile', 500]],
+        [['startled', 420], ['nervous', 1000], ['chuckle', 700]]
     ]);
 
     let lastAct = 0, yawned = false;
@@ -92,7 +104,7 @@
     function tick() {
         const t = now();
         // nobody has moved for a while: he gets bored and yawns (once per quiet spell)
-        if (!yawned && !hold && !love && t - lastAct > 25000) { yawned = true; idleAt = t + 9000; play([['yawn', 1700], ['blink', 260], ['smile', 900]]); return; }
+        if (!yawned && !hold && !love && t - lastAct > 25000) { yawned = true; idleAt = t + 12000; play([['sleepy', 1800], ['halfBlink', 500], ['yawn', 1700], ['sleepy', 1200], ['blink', 260], ['smile', 900]]); return; }
         if (t > blinkAt) { blinkAt = t + 2600 + Math.random() * 3600; blink(); }
         if (t > idleAt && !hold && !part && !love) { idleAt = t + 7000 + Math.random() * 6000; play(nextIdle()); }
     }
@@ -139,7 +151,7 @@
             if (Math.abs(spinSum) > Math.PI * 4 && t > dizzyUntil) { spinSum = 0; dizzyUntil = t + 4000; play([['dizzy', 1900], ['blink', 220], ['smile', 700]]); }
         }
         spinPrev = ang;
-        if (yawned && t - lastAct > 20000) play([['surprised', 450], ['smile', 800]]);   // woken up
+        if (yawned && t - lastAct > 20000) play([['startled', 450], ['chuckle', 900]]);   // woken up
         act();
         const k = Math.min(1, far / 600);
         head.style.setProperty('--ry', (dx / (far || 1) * k * 7).toFixed(2) + 'deg');
@@ -183,7 +195,7 @@
         orbits.querySelectorAll('.orb').forEach(o => o.setAttribute('aria-pressed', o === b && !again ? 'true' : 'false'));
         if (again) {                                   // the same icon again: back to his own hair
             hairColor = ''; hair.classList.remove('on');
-            play([['blink', 160], ['smile', 900]]);
+            play([['pout', 700], ['smile', 900]]);
         } else {
             hairColor = col; paintHair(col); hair.classList.add('on');
             play([['surprised', 650], ['bigSmile', 1300]]);
@@ -234,13 +246,17 @@
                 px = e.clientX; py = e.clientY;
                 if (!raf) raf = requestAnimationFrame(() => { raf = 0; if (vis) look(px, py); });
             }, { passive: true });
+            let leftAt = 0;
+            document.addEventListener('mouseenter', () => { if (leftAt && now() - leftAt > 1200 && vis) play([['relief', 1100], ['smile', 700]]); leftAt = 0; act(); });
             document.addEventListener('mouseleave', () => {
-                gaze = 'rest'; zone = ''; part = null; if (!hold) settle();
+                leftAt = now();
+                gaze = 'rest'; zone = ''; part = null;
+                if (vis) play([['sad', 1600]]); else if (!hold) settle();
                 head.style.setProperty('--ry', '0deg'); head.style.setProperty('--rx', '0deg');
             });
         }
         let pokes = [];
-        head.addEventListener('dblclick', e => { e.preventDefault(); pokes = []; play([['mindBlown', 1400], ['amazed', 900], ['bigSmile', 700]]); });
+        head.addEventListener('dblclick', e => { e.preventDefault(); pokes = []; play([['mindBlown', 1400], ['amazed', 800], ['bellyLaugh', 1100]]); });
         head.addEventListener('click', e => {
             act();
             const z = zoneAt(e.clientX, e.clientY);
@@ -258,6 +274,15 @@
             b.addEventListener('focus', () => { if (isContact) contactOn(true); else play([['smile', 1000]]); });
             b.addEventListener('blur', () => { if (isContact) contactOn(false); });
         });
+        const on = (sel, ev, fn) => document.querySelectorAll(sel).forEach(el => el.addEventListener(ev, fn));
+        if (fine) {
+            on('.hero-title', 'pointerenter', () => play([['shy', 1500]]));                 // his own name
+            on('.header-cv', 'pointerenter', () => play([['grin', 1300]]));                 // download CV
+            on('.hero .stat, .float-chip', 'pointerenter', () => play([['proud', 1400]]));  // achievements
+            on('.hero-ctas a[target="_blank"]', 'pointerenter', () => play([['cheeky', 1200]])); // LinkedIn
+        }
+        on('.theme-switch', 'click', () => play([['startled', 420], ['blink', 220], ['smile', 800]]));
+        on('.lang-switch', 'click', () => play([['think', 700], ['grin', 900]]));
         document.addEventListener('tabchange', e => { if (e.detail === 'home') { contactOn(false); play([['surprised', 300], ['smile', 1100]]); } });
     }
 
@@ -267,8 +292,10 @@
         i.onerror = no; i.src = src;
     });
     const go = () => {
+        const later = f => ('requestIdleCallback' in window) ? requestIdleCallback(f, { timeout: 4000 }) : setTimeout(f, 2500);
         SHEETS.forEach((s, k) => {
-            loadImg(s.url).then(() => {
+            const get = () => loadImg(s.url);
+            (k === 0 ? get() : new Promise(r => later(() => r(get()))).then(x => x)).then(() => {
                 s.cells.forEach((n, i) => { if (n) CELL[n] = { url: s.url, size: '500% ' + (s.rows * 100) + '%', pos: ((i % 5) * 25) + '% ' + (Math.floor(i / 5) * 100 / (s.rows - 1)) + '%' }; });
                 if (k === 0) start();
             }).catch(() => {});
