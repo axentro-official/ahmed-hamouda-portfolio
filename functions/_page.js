@@ -35,6 +35,9 @@ export async function render({ request, env }, id) {
     const url = SITE + '/' + id;
     const out = new HTMLRewriter()
         .on('html', new Attr('data-tab', id))
+        // show this section in the first paint, before any script runs
+        .on('section#home', { element(el) { el.setAttribute('class', (el.getAttribute('class') || '') + ' tab-hidden'); } })
+        .on('section#' + id, { element(el) { el.setAttribute('class', (el.getAttribute('class') || '').replace(/\s*tab-hidden/g, '')); } })
         .on('title', { element(el) { el.setInnerContent(page.title); } })
         .on('meta[name="description"]', new Attr('content', page.desc))
         .on('link[rel="canonical"]', new Attr('href', url))

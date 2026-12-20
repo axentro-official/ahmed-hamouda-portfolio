@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl" data-theme="dark">
+<html class="tabs-on" data-prerendered="ar" lang="ar" dir="rtl" data-theme="dark">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -34,12 +34,10 @@
     <link rel="apple-touch-icon" href="assets/images/icons/apple-touch-icon.png?v=2">
     <link rel="manifest" href="manifest.webmanifest">
 
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=Sora:wght@600;800&display=swap" rel="stylesheet">
+    <link rel="preload" href="assets/fonts/ibm-plex-sans-arabic-arabic-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="assets/fonts/ibm-plex-sans-arabic-arabic-700-normal.woff2" as="font" type="font/woff2" crossorigin>
 
-    <link rel="stylesheet" href="assets/css/main.css?v=16">
-    <link rel="stylesheet" href="assets/css/responsive.css?v=4">
+    <link rel="stylesheet" href="assets/css/main.css?v=19">
     <link rel="stylesheet" href="assets/css/print.css?v=4" media="print">
 
     <script type="application/ld+json">
@@ -69,7 +67,7 @@
     </script>
 </head>
 <body id="top">
-    <a href="#main-content" class="skip-link" data-i18n="skip_link">Skip to main content</a>
+    <a href="#main-content" class="skip-link" data-i18n="skip_link">تخطي إلى المحتوى</a>
     <header class="site-header" role="banner">
         <div class="container header-inner">
             <a href="/" class="logo" aria-label="Ahmed Hamouda — Home">
@@ -78,11 +76,11 @@
 
             <nav class="main-nav" id="primary-nav" aria-label="Main navigation">
                 <ul role="list">
-                    <li><a href="/"><svg class="nav-ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg><span data-i18n="nav_home">Home</span></a></li>
-                    <li><a href="/projects"><svg class="nav-ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg><span data-i18n="nav_projects">Projects</span></a></li>
-                    <li><a href="/experience"><svg class="nav-ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 6V4h6v2M4 7h16v12H4zM4 12h16"/></svg><span data-i18n="nav_experience">Experience</span></a></li>
-                    <li><a href="/certifications"><svg class="nav-ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 15a5 5 0 1 0 0-10 5 5 0 0 0 0 10zM8.5 13.5 7 21l5-3 5 3-1.5-7.5"/></svg><span data-i18n="nav_certs">Certifications</span></a></li>
-                    <li><a href="/contact"><svg class="nav-ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 5h16v11H8l-4 4zM8 10h8"/></svg><span data-i18n="nav_contact">Contact</span></a></li>
+                    <li><a href="/"><svg class="nav-ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg><span data-i18n="nav_home">الرئيسية</span></a></li>
+                    <li><a href="/projects"><svg class="nav-ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg><span data-i18n="nav_projects">المشاريع</span></a></li>
+                    <li><a href="/experience"><svg class="nav-ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 6V4h6v2M4 7h16v12H4zM4 12h16"/></svg><span data-i18n="nav_experience">الخبرات</span></a></li>
+                    <li><a href="/certifications"><svg class="nav-ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 15a5 5 0 1 0 0-10 5 5 0 0 0 0 10zM8.5 13.5 7 21l5-3 5 3-1.5-7.5"/></svg><span data-i18n="nav_certs">الشهادات</span></a></li>
+                    <li><a href="/contact"><svg class="nav-ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 5h16v11H8l-4 4zM8 10h8"/></svg><span data-i18n="nav_contact">تواصل</span></a></li>
                 </ul>
             </nav>
 
@@ -90,11 +88,15 @@
                 <button type="button" class="btn-icon lang-switch" aria-label="Switch Language">
                     <span class="lang-current">EN</span>
                 </button>
+                <button type="button" class="btn-icon sound-switch" id="sound-switch" aria-pressed="true" aria-label="Sound effects" title="Sound effects">
+                    <svg class="icon-sound-on" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+                    <svg class="icon-sound-off" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor"/><path d="M16.5 9.5l5 5m0-5l-5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+                </button>
                 <button type="button" class="btn-icon theme-switch" aria-label="Switch Theme">
                     <svg class="icon-sun" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>
                     <svg class="icon-moon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
                 </button>
-                <a href="assets/cv/Ahmed-Hamouda-CV.pdf" download class="btn btn-ghost btn-sm header-cv" data-i18n="download_cv">Download CV</a>
+                <a href="assets/cv/Ahmed-Hamouda-CV.pdf" download class="btn btn-ghost btn-sm header-cv" data-i18n="download_cv">تحميل السيرة الذاتية</a>
                 <button type="button" class="btn-icon menu-toggle" id="menu-toggle" aria-label="Open Menu" aria-expanded="false" aria-controls="primary-nav">
                     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false"><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
                 </button>
@@ -103,35 +105,63 @@
     </header>
     <main id="main-content" role="main">
         <section id="home" class="hero section" aria-labelledby="hero-heading">
-            <div class="hero-bg" aria-hidden="true"><span class="hb-aurora hb-a"></span><span class="hb-aurora hb-b"></span><span class="hb-grid"></span><span class="hb-beam"></span><span class="hb-rings"></span><span class="hb-spot"></span><span class="hb-noise"></span></div>
+            <div class="hero-bg" aria-hidden="true"><span class="hb-aurora hb-a"></span><span class="hb-aurora hb-b"></span><span class="hb-dots"></span><span class="hb-spot"></span><div class="hb-win hb-left"><i class="hb-bar"><b></b><b></b><b></b><em>deliver.js</em></i><pre><span class="k">const</span> <span class="v">axentro</span> = {
+  founder: <span class="s">"Ahmed Hamouda"</span>,
+  builds: [<span class="s">"web apps"</span>, <span class="s">"dashboards"</span>,
+           <span class="s">"online stores"</span>, <span class="s">"QR menus"</span>],
+  stack: [<span class="s">"HTML"</span>, <span class="s">"CSS"</span>, <span class="s">"JS"</span>, <span class="s">"SQL"</span>],
+};
+
+<span class="k">async function</span> <span class="f">deliver</span>(idea) {
+  <span class="k">const</span> plan = <span class="k">await</span> <span class="f">design</span>(idea);
+  <span class="k">const</span> app = <span class="k">await</span> <span class="f">build</span>(plan);
+  <span class="k">return</span> <span class="f">launch</span>(app, { fast: <span class="n">true</span> });
+}
+
+<span class="c">// clean code, happy clients</span>
+<span class="f">deliver</span>(<span class="s">"your next project"</span>);</pre></div><div class="hb-win hb-right"><i class="hb-bar"><b></b><b></b><b></b><em>project.html</em></i><pre><span class="t">&lt;section</span> <span class="a">class</span>=<span class="s">"project"</span><span class="t">&gt;</span>
+  <span class="t">&lt;h2&gt;</span>Sales &amp; Inventory<span class="t">&lt;/h2&gt;</span>
+  <span class="t">&lt;ul&gt;</span>
+    <span class="t">&lt;li&gt;</span>Barcode POS<span class="t">&lt;/li&gt;</span>
+    <span class="t">&lt;li&gt;</span>Live reports<span class="t">&lt;/li&gt;</span>
+    <span class="t">&lt;li&gt;</span>Works offline<span class="t">&lt;/li&gt;</span>
+  <span class="t">&lt;/ul&gt;</span>
+<span class="t">&lt;/section&gt;</span>
+
+<span class="k">SELECT</span> client, <span class="f">SUM</span>(total)
+  <span class="k">FROM</span> invoices
+ <span class="k">GROUP BY</span> client;
+
+<span class="c">$ npm run deploy</span>
+<span class="ok">✓ live in 42s</span><span class="cur"></span></pre></div></div>
             <div class="container hero-inner">
                 <div class="hero-avatar" id="face-stage">
                     <div class="face-shadow" aria-hidden="true"></div>
-                    <div class="face-head" id="face-head" data-sheet="assets/images/face/expressions.webp?v=4" data-hair="assets/images/face/hair.webp?v=1" data-rows2="4" data-rows3="4" data-sheet3="assets/images/face/moods.webp?v=1" data-cells3="sleepy,sad,shy,pout,whistle,nervous,proud,relief,disgust,grin,bellyLaugh,deadpan,chuckle,halfBlink,sideEye,cheeky,startled" data-sheet2="assets/images/face/reactions.webp?v=3" data-cells2="kiss,tongue,winkTongueL,winkTongueR,ouch,skeptic,annoyed,angry,downRight,cross,shout,yawn,dizzy,amazed,eyeroll,mindBlown">
+                    <div class="face-head" id="face-head" data-sheet="assets/images/face/expressions.webp?v=4" data-hair="assets/images/face/hair.webp?v=1" data-rows2="4" data-rows3="5" data-sheet3="assets/images/face/moods.webp?v=2" data-cells3="sleepy,sad,shy,pout,whistle,nervous,proud,relief,disgust,grin,bellyLaugh,deadpan,chuckle,halfBlink,sideEye,cheeky,startled,asleep,snore,groggy,heartEyes" data-sheet2="assets/images/face/reactions.webp?v=3" data-cells2="kiss,tongue,winkTongueL,winkTongueR,ouch,skeptic,annoyed,angry,downRight,cross,shout,yawn,dizzy,amazed,eyeroll,mindBlown">
                         <picture><source srcset="assets/images/face/head.webp?v=2" type="image/webp"><img src="assets/images/face/head.png?v=2" alt="Ahmed Hamouda" width="470" height="600" fetchpriority="high" decoding="async" loading="eager" draggable="false"></picture>
                     </div>
                     <div class="orbits" id="face-orbits" role="group" aria-label="What I build"><button type="button" class="orb" aria-label="Online stores" data-ar="متاجر إلكترونية" data-en="Online stores"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" focusable="false"><path d="M3 9l1.5-5h15L21 9M4 9v11h16V9M3 9h18M9 20v-6h6v6"/></svg></button><button type="button" class="orb" aria-label="Dashboards &amp; reports" data-ar="لوحات تحكم وتقارير" data-en="Dashboards &amp; reports"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" focusable="false"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg></button><button type="button" class="orb" aria-label="Licensing &amp; protection" data-ar="أنظمة تراخيص وحماية" data-en="Licensing &amp; protection"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" focusable="false"><circle cx="7.5" cy="15.5" r="4.5"/><path d="m10.7 12.3 9.8-9.8M17 6l3 3M14.5 8.5l2.5 2.5"/></svg></button><button type="button" class="orb" aria-label="QR ordering systems" data-ar="أنظمة طلب بالـ QR" data-en="QR ordering systems"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" focusable="false"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><path d="M14 14h3v3h-3zM20 14v7h-6"/></svg></button><button type="button" class="orb" aria-label="Booking systems" data-ar="أنظمة حجز ومواعيد" data-en="Booking systems"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" focusable="false"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></button><button type="button" class="orb" aria-label="Websites &amp; web systems" data-ar="مواقع وأنظمة ويب" data-en="Websites &amp; web systems"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" focusable="false"><path d="m8 6-6 6 6 6M16 6l6 6-6 6M14 4l-4 16"/></svg></button></div>
-                    <span class="float-chip chip-1" aria-hidden="true"><span class="pulse-dot"></span><span data-i18n="chip_available">Available</span></span>
-                    <span class="float-chip chip-2" aria-hidden="true"><span data-i18n="chip_years">10+ Years</span></span>
-                    <span class="float-chip chip-3" aria-hidden="true"><span data-i18n="chip_certs">7 AI Certs</span></span>
+                    <span class="float-chip chip-1" aria-hidden="true"><span class="pulse-dot"></span><span data-i18n="chip_available">متاح للعمل</span></span>
+                    <span class="float-chip chip-2" aria-hidden="true"><span data-i18n="chip_years">+12 مشروع</span></span>
+                    <span class="float-chip chip-3" aria-hidden="true"><span data-i18n="chip_certs">7 شهادات AI</span></span>
                 </div>
-                <h1 class="hero-title" id="hero-heading" data-i18n="hero_name">Ahmed Hamouda</h1>
-                <h2 class="hero-subtitle"><span data-i18n="hero_role_1">Web &amp; Business Systems Developer</span><span class="divider" aria-hidden="true">|</span><span data-i18n="hero_role_2">Founder of Axentro</span></h2>
-                <p data-i18n="hero_desc" class="hero-desc">I design and build websites and business systems that help companies run and grow: corporate websites, e-commerce stores, sales and inventory systems, booking and customer management, dashboards and process automation. I start from how your business works and deliver a ready-to-run system that saves time and supports growth.</p>
+                <h1 class="hero-title" id="hero-heading" data-i18n="hero_name">أحمد حمودة</h1>
+                <h2 class="hero-subtitle"><span data-i18n="hero_role_1">مطوّر مواقع وأنظمة أعمال</span><span class="divider" aria-hidden="true">|</span><span data-i18n="hero_role_2">مؤسس Axentro</span></h2>
+                <p data-i18n="hero_desc" class="hero-desc">أصمم وأطور مواقع إلكترونية وأنظمة أعمال تساعد الشركات على التشغيل والنمو: مواقع الشركات، والمتاجر الإلكترونية، وأنظمة المبيعات والمخازن، وأنظمة الحجز وإدارة العملاء، ولوحات البيانات، وأتمتة العمليات. أبدأ من فهم طريقة عملك، وأسلّمك نظامًا جاهزًا للتشغيل يوفر الوقت ويدعم نمو أعمالك.</p>
                 <div class="hero-ctas">
-                    <a href="/projects" class="btn btn-violet" data-i18n="cta_projects">View my projects</a>
-                    <a href="/contact" class="btn btn-ghost" data-i18n="cta_contact">Contact me</a>
+                    <a href="/projects" class="btn btn-violet" data-i18n="cta_projects">شاهد مشاريعي</a>
+                    <a href="/contact" class="btn btn-ghost" data-i18n="cta_contact">تواصل معي</a>
                     <a href="https://www.linkedin.com/in/ah-hamouda/" target="_blank" rel="noopener noreferrer" class="btn btn-ghost"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" width="16" height="16" aria-hidden="true" focusable="false"><path d="M20.45 20.45h-3.56v-5.57c0-1.33-.03-3.04-1.85-3.04-1.85 0-2.14 1.45-2.14 2.94v5.67H9.34V8.99h3.42v1.57h.05c.48-.9 1.64-1.85 3.37-1.85 3.6 0 4.27 2.37 4.27 5.46v6.28zM5.32 7.42a2.06 2.06 0 1 1 0-4.12 2.06 2.06 0 0 1 0 4.12zM7.1 20.45H3.54V8.99H7.1v11.46zM22.23 0H1.77C.79 0 0 .77 0 1.73v20.54C0 23.23.79 24 1.77 24h20.46c.98 0 1.77-.77 1.77-1.73V1.73C24 .77 23.21 0 22.23 0z"/></svg><span>LinkedIn</span></a>
                 </div>
-                <div class="stats"><div class="stat glass-card"><span class="stat-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" focusable="false"><rect x="3" y="4" width="18" height="14" rx="2"/><path d="M8 21h8M12 18v3M7 9l3 3-3 3M13 15h4"/></svg></span><strong class="count" data-to="12" data-from="0" data-suffix="+">12+</strong><span data-i18n="st_1">Delivered projects</span><span class="stat-bar" aria-hidden="true"></span></div><div class="stat glass-card"><span class="stat-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" focusable="false"><path d="M16 11a4 4 0 1 0-8 0M12 3v2M4.9 6.9l1.4 1.4M19.1 6.9l-1.4 1.4M3 15h18M6 19h12"/><circle cx="12" cy="11" r="0"/></svg></span><strong class="count" data-to="10" data-from="0" data-suffix="+">10+</strong><span data-i18n="st_2">Years working with clients</span><span class="stat-bar" aria-hidden="true"></span></div><div class="stat glass-card"><span class="stat-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" focusable="false"><circle cx="12" cy="9" r="6"/><path d="M8.5 14 7 22l5-3 5 3-1.5-8"/></svg></span><strong class="count" data-to="7" data-from="0" data-suffix="">7</strong><span data-i18n="st_3">Anthropic AI certificates</span><span class="stat-bar" aria-hidden="true"></span></div><div class="stat glass-card"><span class="stat-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" focusable="false"><path d="M12 2 3 7v6c0 5 4 8 9 9 5-1 9-4 9-9V7z"/><path d="m9 12 2 2 4-4"/></svg></span><strong class="count" data-to="2024" data-from="2000" data-suffix="">2024</strong><span data-i18n="st_4">Axentro founded</span><span class="stat-bar" aria-hidden="true"></span></div></div>
+                <div class="stats"><div class="stat glass-card"><span class="stat-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" focusable="false"><rect x="3" y="4" width="18" height="14" rx="2"/><path d="M8 21h8M12 18v3M7 9l3 3-3 3M13 15h4"/></svg></span><strong class="count" data-to="12" data-from="0" data-suffix="+">12+</strong><span data-i18n="st_1">مشروع منفذ</span><span class="stat-bar" aria-hidden="true"></span></div><div class="stat glass-card"><span class="stat-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" focusable="false"><path d="M16 11a4 4 0 1 0-8 0M12 3v2M4.9 6.9l1.4 1.4M19.1 6.9l-1.4 1.4M3 15h18M6 19h12"/><circle cx="12" cy="11" r="0"/></svg></span><strong class="count" data-to="10" data-from="0" data-suffix="+">10+</strong><span data-i18n="st_2">سنوات في التعامل مع العملاء</span><span class="stat-bar" aria-hidden="true"></span></div><div class="stat glass-card"><span class="stat-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" focusable="false"><circle cx="12" cy="9" r="6"/><path d="M8.5 14 7 22l5-3 5 3-1.5-8"/></svg></span><strong class="count" data-to="7" data-from="0" data-suffix="">7</strong><span data-i18n="st_3">شهادات ذكاء اصطناعي من Anthropic</span><span class="stat-bar" aria-hidden="true"></span></div><div class="stat glass-card"><span class="stat-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" focusable="false"><path d="M12 2 3 7v6c0 5 4 8 9 9 5-1 9-4 9-9V7z"/><path d="m9 12 2 2 4-4"/></svg></span><strong class="count" data-to="2024" data-from="2000" data-suffix="">2024</strong><span data-i18n="st_4">سنة تأسيس Axentro</span><span class="stat-bar" aria-hidden="true"></span></div></div>
             </div>
         </section>
 
-        <section id="projects" class="section bg-surface" aria-labelledby="projects-heading">
+        <section id="projects" class="section bg-surface tab-hidden" aria-labelledby="projects-heading">
             <div class="container">
                 <header class="section-header">
-                    <h2 data-i18n="projects_title" class="section-title" id="projects-heading">Projects</h2>
-                    <p data-i18n="projects_desc" class="section-desc">Selected systems and platforms I designed and built for clients across retail, hospitality, services and technology, from first idea to launch.</p>
+                    <h2 data-i18n="projects_title" class="section-title" id="projects-heading">المشاريع</h2>
+                    <p data-i18n="projects_desc" class="section-desc">مختارات من الأنظمة والمنصات التي صممتها وطورتها لعملاء في قطاعات التجزئة والمطاعم والخدمات والتقنية، من الفكرة حتى الإطلاق.</p>
                 </header>
                 <div class="grid-2 proj-grid">
                     <article class="showcase-card glass-card">
@@ -140,9 +170,9 @@
                             <div class="card-image-wrap"><img src="assets/images/projects/sales-inventory-system.webp" alt="Sales &amp; Inventory System" width="1200" height="750" loading="lazy" decoding="async"></div>
                         </div>
                         <div class="card-body">
-                            <h3 data-i18n="p_sales_inventory_system_title">Sales &amp; Inventory System</h3>
-                            <p data-i18n="p_sales_inventory_system_desc">A complete cloud system that runs a retail store from any device.</p>
-                            <ul class="proj-features"><li data-i18n="p_sales_inventory_system_f0">Sales and purchase invoices</li><li data-i18n="p_sales_inventory_system_f1">FIFO stock valuation</li><li data-i18n="p_sales_inventory_system_f2">Cash box, customer and supplier balances</li><li data-i18n="p_sales_inventory_system_f3">Profit, expenses and account statements</li><li data-i18n="p_sales_inventory_system_f4">Installable on desktop and mobile</li></ul>
+                            <h3 data-i18n="p_sales_inventory_system_title">نظام مبيعات ومخازن</h3>
+                            <p data-i18n="p_sales_inventory_system_desc">نظام سحابي متكامل لإدارة محل تجاري من أي جهاز.</p>
+                            <ul class="proj-features"><li data-i18n="p_sales_inventory_system_f0">فواتير بيع وشراء</li><li data-i18n="p_sales_inventory_system_f1">مخزون بتكلفة FIFO</li><li data-i18n="p_sales_inventory_system_f2">خزنة وحسابات العملاء والموردين</li><li data-i18n="p_sales_inventory_system_f3">أرباح ومصروفات وكشوف حساب</li><li data-i18n="p_sales_inventory_system_f4">تطبيق قابل للتثبيت على الكمبيوتر والموبايل</li></ul>
                         </div>
                     </article>
                     <article class="showcase-card glass-card">
@@ -151,9 +181,9 @@
                             <div class="card-image-wrap"><img src="assets/images/projects/licensing-platform.webp" alt="Software Licensing Platform" width="1200" height="750" loading="lazy" decoding="async"></div>
                         </div>
                         <div class="card-body">
-                            <h3 data-i18n="p_licensing_platform_title">Software Licensing Platform</h3>
-                            <p data-i18n="p_licensing_platform_desc">A central dashboard to issue, track and protect software licenses.</p>
-                            <ul class="proj-features"><li data-i18n="p_licensing_platform_f0">One license key format for every product</li><li data-i18n="p_licensing_platform_f1">Licenses locked to the device fingerprint</li><li data-i18n="p_licensing_platform_f2">Trial, monthly, yearly and lifetime plans</li><li data-i18n="p_licensing_platform_f3">Alerts and emails before expiry</li><li data-i18n="p_licensing_platform_f4">One verification API for all products</li></ul>
+                            <h3 data-i18n="p_licensing_platform_title">منصة إدارة تراخيص البرامج</h3>
+                            <p data-i18n="p_licensing_platform_desc">لوحة مركزية لإصدار تراخيص البرامج ومتابعتها وحمايتها.</p>
+                            <ul class="proj-features"><li data-i18n="p_licensing_platform_f0">مفتاح ترخيص موحّد لكل البرامج</li><li data-i18n="p_licensing_platform_f1">قفل الترخيص على بصمة الجهاز</li><li data-i18n="p_licensing_platform_f2">باقات تجريبية وشهرية وسنوية ومدى الحياة</li><li data-i18n="p_licensing_platform_f3">تنبيهات وإيميلات قبل انتهاء الاشتراك</li><li data-i18n="p_licensing_platform_f4">نقطة تحقق API لكل البرامج</li></ul>
                         </div>
                     </article>
                     <article class="showcase-card glass-card">
@@ -162,9 +192,9 @@
                             <div class="card-image-wrap"><img src="assets/images/projects/fashion-store.webp" alt="Online Fashion Store" width="1200" height="750" loading="lazy" decoding="async"></div>
                         </div>
                         <div class="card-body">
-                            <h3 data-i18n="p_fashion_store_title">Online Fashion Store</h3>
-                            <p data-i18n="p_fashion_store_desc">An online store with a 3D product display and a full admin dashboard.</p>
-                            <ul class="proj-features"><li data-i18n="p_fashion_store_f0">Interactive 3D product display</li><li data-i18n="p_fashion_store_f1">Cart, favorites and quick checkout</li><li data-i18n="p_fashion_store_f2">Cash on delivery, InstaPay or wallets</li><li data-i18n="p_fashion_store_f3">Automatic stock per size and color</li><li data-i18n="p_fashion_store_f4">Discount codes, invoices and returns</li></ul>
+                            <h3 data-i18n="p_fashion_store_title">متجر ملابس إلكتروني</h3>
+                            <p data-i18n="p_fashion_store_desc">متجر أونلاين بتجربة عرض ثلاثية الأبعاد ولوحة تحكم كاملة.</p>
+                            <ul class="proj-features"><li data-i18n="p_fashion_store_f0">عرض تفاعلي ثلاثي الأبعاد للمنتجات</li><li data-i18n="p_fashion_store_f1">سلة ومفضلة وطلب سريع</li><li data-i18n="p_fashion_store_f2">الدفع عند الاستلام أو InstaPay أو المحافظ</li><li data-i18n="p_fashion_store_f3">مخزون تلقائي لكل مقاس ولون</li><li data-i18n="p_fashion_store_f4">أكواد خصم وفواتير ومرتجعات</li></ul>
                         </div>
                     </article>
                     <article class="showcase-card glass-card">
@@ -173,9 +203,9 @@
                             <div class="card-image-wrap"><img src="assets/images/projects/merchant-collections-system.webp" alt="Merchant &amp; Collections System" width="1200" height="750" loading="lazy" decoding="async"></div>
                         </div>
                         <div class="card-body">
-                            <h3 data-i18n="p_merchant_collections_system_title">Merchant &amp; Collections System</h3>
-                            <p data-i18n="p_merchant_collections_system_desc">A dashboard for merchants, payment terminals, transfers and collections.</p>
-                            <ul class="proj-features"><li data-i18n="p_merchant_collections_system_f0">Merchant, terminal and target records</li><li data-i18n="p_merchant_collections_system_f1">Transfer and collection tracking</li><li data-i18n="p_merchant_collections_system_f2">Merchant portal for requests</li><li data-i18n="p_merchant_collections_system_f3">Detailed automatic email for every request</li><li data-i18n="p_merchant_collections_system_f4">Account statements and debt risk levels</li></ul>
+                            <h3 data-i18n="p_merchant_collections_system_title">نظام متابعة التجار والتحصيل</h3>
+                            <p data-i18n="p_merchant_collections_system_desc">لوحة لإدارة التجار وماكينات الدفع والتحويلات والتحصيلات.</p>
+                            <ul class="proj-features"><li data-i18n="p_merchant_collections_system_f0">ملفات التجار والماكينات والتارجت</li><li data-i18n="p_merchant_collections_system_f1">تسجيل التحويلات والتحصيلات</li><li data-i18n="p_merchant_collections_system_f2">بوابة للتاجر لتقديم الطلبات</li><li data-i18n="p_merchant_collections_system_f3">إيميل تلقائي مفصّل بكل طلب</li><li data-i18n="p_merchant_collections_system_f4">كشف حساب وتقييم مستوى المديونية</li></ul>
                         </div>
                     </article>
                     <article class="showcase-card glass-card">
@@ -184,9 +214,9 @@
                             <div class="card-image-wrap"><img src="assets/images/projects/qr-ordering-system.webp" alt="QR Restaurant Ordering" width="1200" height="750" loading="lazy" decoding="async"></div>
                         </div>
                         <div class="card-body">
-                            <h3 data-i18n="p_qr_ordering_system_title">QR Restaurant Ordering</h3>
-                            <p data-i18n="p_qr_ordering_system_desc">A QR menu plus a cashier dashboard that receives orders in real time.</p>
-                            <ul class="proj-features"><li data-i18n="p_qr_ordering_system_f0">Menu with categories and photos</li><li data-i18n="p_qr_ordering_system_f1">A QR code for every table</li><li data-i18n="p_qr_ordering_system_f2">Table and delivery orders</li><li data-i18n="p_qr_ordering_system_f3">Cashier board with order status and sound alerts</li><li data-i18n="p_qr_ordering_system_f4">Sales reports and receipt printing</li></ul>
+                            <h3 data-i18n="p_qr_ordering_system_title">نظام طلبات المطاعم بالـ QR</h3>
+                            <p data-i18n="p_qr_ordering_system_desc">قائمة طعام إلكترونية بالـ QR ولوحة كاشير تستقبل الطلبات لحظيًا.</p>
+                            <ul class="proj-features"><li data-i18n="p_qr_ordering_system_f0">قائمة بالأقسام والصور</li><li data-i18n="p_qr_ordering_system_f1">رمز QR خاص بكل طاولة</li><li data-i18n="p_qr_ordering_system_f2">طلبات للطاولات وللتوصيل</li><li data-i18n="p_qr_ordering_system_f3">لوحة كاشير بحالات الطلب وتنبيه صوتي</li><li data-i18n="p_qr_ordering_system_f4">تقارير مبيعات وطباعة فواتير</li></ul>
                         </div>
                     </article>
                     <article class="showcase-card glass-card">
@@ -195,9 +225,9 @@
                             <div class="card-image-wrap"><img src="assets/images/projects/booking-platform.webp" alt="Consultation &amp; Booking Platform" width="1200" height="750" loading="lazy" decoding="async"></div>
                         </div>
                         <div class="card-body">
-                            <h3 data-i18n="p_booking_platform_title">Consultation &amp; Booking Platform</h3>
-                            <p data-i18n="p_booking_platform_desc">A site for booking consultations and subscribing to content, with a private dashboard.</p>
-                            <ul class="proj-features"><li data-i18n="p_booking_platform_f0">Online consultation booking</li><li data-i18n="p_booking_platform_f1">Subscription content library</li><li data-i18n="p_booking_platform_f2">Dashboard for bookings, invoices and reports</li><li data-i18n="p_booking_platform_f3">Photo and video uploads</li><li data-i18n="p_booking_platform_f4">Arabic, English and dark mode</li></ul>
+                            <h3 data-i18n="p_booking_platform_title">منصة استشارات وحجز</h3>
+                            <p data-i18n="p_booking_platform_desc">موقع لحجز الاستشارات والاشتراك في المحتوى مع لوحة تحكم خاصة.</p>
+                            <ul class="proj-features"><li data-i18n="p_booking_platform_f0">حجز الاستشارات أونلاين</li><li data-i18n="p_booking_platform_f1">مكتبة محتوى بالاشتراك</li><li data-i18n="p_booking_platform_f2">لوحة تحكم بالحجوزات والفواتير والتقارير</li><li data-i18n="p_booking_platform_f3">رفع الصور والفيديوهات من اللوحة</li><li data-i18n="p_booking_platform_f4">عربي وإنجليزي ووضع ليلي</li></ul>
                         </div>
                     </article>
                     <article class="showcase-card glass-card">
@@ -206,9 +236,9 @@
                             <div class="card-image-wrap"><img src="assets/images/projects/ai-cafe-analytics.webp" alt="AI Café Analytics" width="1200" height="750" loading="lazy" decoding="async"></div>
                         </div>
                         <div class="card-body">
-                            <h3 data-i18n="p_ai_cafe_analytics_title">AI Café Analytics</h3>
-                            <p data-i18n="p_ai_cafe_analytics_desc">A system that turns CCTV feeds into wait-time and staff-performance numbers.</p>
-                            <ul class="proj-features"><li data-i18n="p_ai_cafe_analytics_f0">Persistent customer tracking</li><li data-i18n="p_ai_cafe_analytics_f1">Color-coded wait timers</li><li data-i18n="p_ai_cafe_analytics_f2">Staff recognition by uniform</li><li data-i18n="p_ai_cafe_analytics_f3">Deliveries linked to POS orders</li><li data-i18n="p_ai_cafe_analytics_f4">Peak-hour dashboard</li></ul>
+                            <h3 data-i18n="p_ai_cafe_analytics_title">تحليل أداء المقاهي بالذكاء الاصطناعي</h3>
+                            <p data-i18n="p_ai_cafe_analytics_desc">نظام يحوّل كاميرات المراقبة إلى أرقام عن وقت الانتظار وأداء الموظفين.</p>
+                            <ul class="proj-features"><li data-i18n="p_ai_cafe_analytics_f0">تتبع العملاء برقم ثابت</li><li data-i18n="p_ai_cafe_analytics_f1">عداد انتظار ملوّن</li><li data-i18n="p_ai_cafe_analytics_f2">التعرف على الموظفين من ملابسهم</li><li data-i18n="p_ai_cafe_analytics_f3">ربط التسليم بطلبات الكاشير</li><li data-i18n="p_ai_cafe_analytics_f4">لوحة بيانات بأوقات الذروة</li></ul>
                         </div>
                     </article>
                     <article class="showcase-card glass-card">
@@ -217,9 +247,9 @@
                             <div class="card-image-wrap"><img src="assets/images/projects/attendance-system.webp" alt="Attendance System" width="1200" height="750" loading="lazy" decoding="async"></div>
                         </div>
                         <div class="card-body">
-                            <h3 data-i18n="p_attendance_system_title">Attendance System</h3>
-                            <p data-i18n="p_attendance_system_desc">Face-recognition check-in from the phone, with manager reports.</p>
-                            <ul class="proj-features"><li data-i18n="p_attendance_system_f0">Face-recognition check-in and check-out</li><li data-i18n="p_attendance_system_f1">Employee and admin accounts</li><li data-i18n="p_attendance_system_f2">Date-range reports</li><li data-i18n="p_attendance_system_f3">Password recovery</li><li data-i18n="p_attendance_system_f4">Installable phone app</li></ul>
+                            <h3 data-i18n="p_attendance_system_title">نظام الحضور والانصراف</h3>
+                            <p data-i18n="p_attendance_system_desc">تسجيل حضور الموظفين ببصمة الوجه من الهاتف مع تقارير للمدير.</p>
+                            <ul class="proj-features"><li data-i18n="p_attendance_system_f0">تسجيل الحضور والانصراف ببصمة الوجه</li><li data-i18n="p_attendance_system_f1">حسابات للموظفين والمدير</li><li data-i18n="p_attendance_system_f2">تقارير حسب الفترة</li><li data-i18n="p_attendance_system_f3">استعادة كلمة المرور</li><li data-i18n="p_attendance_system_f4">تطبيق قابل للتثبيت على الهاتف</li></ul>
                         </div>
                     </article>
                     <article class="showcase-card glass-card">
@@ -228,9 +258,9 @@
                             <div class="card-image-wrap"><img src="assets/images/projects/gaming-lounge-system.webp" alt="Gaming Lounge Management" width="1200" height="750" loading="lazy" decoding="async"></div>
                         </div>
                         <div class="card-body">
-                            <h3 data-i18n="p_gaming_lounge_system_title">Gaming Lounge Management</h3>
-                            <p data-i18n="p_gaming_lounge_system_desc">Manages consoles, sessions and finances, and works offline.</p>
-                            <ul class="proj-features"><li data-i18n="p_gaming_lounge_system_f0">Live console map</li><li data-i18n="p_gaming_lounge_system_f1">Timed sessions and extra time</li><li data-i18n="p_gaming_lounge_system_f2">Products and bundles</li><li data-i18n="p_gaming_lounge_system_f3">Customer management</li><li data-i18n="p_gaming_lounge_system_f4">Financial reports and data export</li></ul>
+                            <h3 data-i18n="p_gaming_lounge_system_title">نظام إدارة صالات الألعاب</h3>
+                            <p data-i18n="p_gaming_lounge_system_desc">نظام لإدارة الأجهزة والجلسات والحسابات يعمل بدون إنترنت.</p>
+                            <ul class="proj-features"><li data-i18n="p_gaming_lounge_system_f0">خريطة الأجهزة بحالتها</li><li data-i18n="p_gaming_lounge_system_f1">جلسات بالوقت ووقت إضافي</li><li data-i18n="p_gaming_lounge_system_f2">منتجات وباقات</li><li data-i18n="p_gaming_lounge_system_f3">إدارة العملاء</li><li data-i18n="p_gaming_lounge_system_f4">تقارير مالية وتصدير البيانات</li></ul>
                         </div>
                     </article>
                     <article class="showcase-card glass-card">
@@ -239,9 +269,9 @@
                             <div class="card-image-wrap"><img src="assets/images/projects/restaurant-menu-site.webp" alt="Restaurant Menu Website" width="1200" height="750" loading="lazy" decoding="async"></div>
                         </div>
                         <div class="card-body">
-                            <h3 data-i18n="p_restaurant_menu_site_title">Restaurant Menu Website</h3>
-                            <p data-i18n="p_restaurant_menu_site_desc">A restaurant page with menu and branches that the owner edits himself.</p>
-                            <ul class="proj-features"><li data-i18n="p_restaurant_menu_site_f0">Full categorized menu</li><li data-i18n="p_restaurant_menu_site_f1">Branches and phone numbers</li><li data-i18n="p_restaurant_menu_site_f2">WhatsApp ordering</li><li data-i18n="p_restaurant_menu_site_f3">Admin panel to edit items</li><li data-i18n="p_restaurant_menu_site_f4">Preview before publishing</li></ul>
+                            <h3 data-i18n="p_restaurant_menu_site_title">موقع مطعم وقائمة طعام</h3>
+                            <p data-i18n="p_restaurant_menu_site_desc">صفحة مطعم بالقائمة والفروع، يعدّلها صاحب المطعم بنفسه.</p>
+                            <ul class="proj-features"><li data-i18n="p_restaurant_menu_site_f0">قائمة كاملة بالأقسام</li><li data-i18n="p_restaurant_menu_site_f1">الفروع وأرقامها</li><li data-i18n="p_restaurant_menu_site_f2">الطلب عبر واتساب</li><li data-i18n="p_restaurant_menu_site_f3">لوحة تحكم لتعديل الأصناف</li><li data-i18n="p_restaurant_menu_site_f4">معاينة قبل النشر</li></ul>
                         </div>
                     </article>
                     <article class="showcase-card glass-card">
@@ -250,9 +280,9 @@
                             <div class="card-image-wrap"><img src="assets/images/projects/architect-portfolio.webp" alt="Architect Portfolio Website" width="1200" height="750" loading="lazy" decoding="async"></div>
                         </div>
                         <div class="card-body">
-                            <h3 data-i18n="p_architect_portfolio_title">Architect Portfolio Website</h3>
-                            <p data-i18n="p_architect_portfolio_desc">A professional site for projects, drawings and résumé.</p>
-                            <ul class="proj-features"><li data-i18n="p_architect_portfolio_f0">A page for every project</li><li data-i18n="p_architect_portfolio_f1">Plans, interiors and working drawings</li><li data-i18n="p_architect_portfolio_f2">Résumé</li><li data-i18n="p_architect_portfolio_f3">WhatsApp contact</li><li data-i18n="p_architect_portfolio_f4">Responsive design</li></ul>
+                            <h3 data-i18n="p_architect_portfolio_title">موقع بورتفوليو لمهندس معماري</h3>
+                            <p data-i18n="p_architect_portfolio_desc">موقع يعرض المشاريع والرسومات والسيرة الذاتية بشكل احترافي.</p>
+                            <ul class="proj-features"><li data-i18n="p_architect_portfolio_f0">صفحة مخصصة لكل مشروع</li><li data-i18n="p_architect_portfolio_f1">مخططات وتصميم داخلي ورسومات تنفيذية</li><li data-i18n="p_architect_portfolio_f2">سيرة ذاتية</li><li data-i18n="p_architect_portfolio_f3">تواصل عبر واتساب</li><li data-i18n="p_architect_portfolio_f4">تصميم متجاوب</li></ul>
                         </div>
                     </article>
                     <article class="showcase-card glass-card">
@@ -261,138 +291,138 @@
                             <div class="card-image-wrap"><img src="assets/images/projects/b2b-landing-page.webp" alt="B2B Services Landing Page" width="1200" height="750" loading="lazy" decoding="async"></div>
                         </div>
                         <div class="card-body">
-                            <h3 data-i18n="p_b2b_landing_page_title">B2B Services Landing Page</h3>
-                            <p data-i18n="p_b2b_landing_page_desc">An English page for a security company that turns visitors into consultation requests.</p>
-                            <ul class="proj-features"><li data-i18n="p_b2b_landing_page_f0">Services and industries</li><li data-i18n="p_b2b_landing_page_f1">Engagement steps and packages</li><li data-i18n="p_b2b_landing_page_f2">FAQ</li><li data-i18n="p_b2b_landing_page_f3">Quote request page</li><li data-i18n="p_b2b_landing_page_f4">Search-engine ready</li></ul>
+                            <h3 data-i18n="p_b2b_landing_page_title">صفحة هبوط لشركة خدمات تقنية</h3>
+                            <p data-i18n="p_b2b_landing_page_desc">صفحة إنجليزية لشركة أمن معلومات تقنع العملاء بطلب استشارة.</p>
+                            <ul class="proj-features"><li data-i18n="p_b2b_landing_page_f0">عرض الخدمات والقطاعات</li><li data-i18n="p_b2b_landing_page_f1">خطوات التعاقد والباقات</li><li data-i18n="p_b2b_landing_page_f2">أسئلة شائعة</li><li data-i18n="p_b2b_landing_page_f3">صفحة طلب عرض سعر</li><li data-i18n="p_b2b_landing_page_f4">مهيأة لمحركات البحث</li></ul>
                         </div>
                     </article>
                 </div>
-                <div class="hero-ctas center"><a href="https://axentro.site/work/" target="_blank" rel="noopener noreferrer" class="btn btn-ghost" data-i18n="cta_all_work">All work on axentro.site</a></div>
+                <div class="hero-ctas center"><a href="https://axentro.site/work/" target="_blank" rel="noopener noreferrer" class="btn btn-ghost" data-i18n="cta_all_work">كل الأعمال على axentro.site</a></div>
             </div>
         </section>
 
-        <section id="experience" class="section" aria-labelledby="exp-heading">
+        <section id="experience" class="section tab-hidden" aria-labelledby="exp-heading">
             <div class="container narrow">
-                <h2 data-i18n="exp_title" class="section-title" id="exp-heading">Experience</h2>
+                <h2 data-i18n="exp_title" class="section-title" id="exp-heading">الخبرات</h2>
                 <ol class="timeline">
                     <li class="timeline-item"><article class="timeline-content glass-card">
-                        <h3 data-i18n="exp_ax_role">Founder &amp; Web Developer</h3>
-                        <p data-i18n="exp_ax_co" class="company">Axentro · Remote</p>
-                        <span data-i18n="exp_ax_dur" class="duration">2024 — Present</span>
-                        <p data-i18n="exp_ax_desc">Design and build websites and business systems for clients, from requirements analysis to launch and ongoing support. 12+ delivered projects.</p>
+                        <h3 data-i18n="exp_ax_role">المؤسس ومطوّر المواقع والأنظمة</h3>
+                        <p data-i18n="exp_ax_co" class="company">Axentro · عن بُعد</p>
+                        <span data-i18n="exp_ax_dur" class="duration">2024 — حتى الآن</span>
+                        <p data-i18n="exp_ax_desc">تصميم وتطوير مواقع وأنظمة أعمال للعملاء، من تحليل المتطلبات حتى الإطلاق والدعم المستمر. أكثر من 12 مشروعًا منفذًا.</p>
                     </article></li>
                     <li class="timeline-item"><article class="timeline-content glass-card">
-                        <h3 data-i18n="exp_sr_role">Senior Collection Specialist</h3>
-                        <p data-i18n="exp_sr_co" class="company">eNovate (eFinance Investment Group)</p>
-                        <span data-i18n="exp_sr_dur" class="duration">Mar 2024 — Present</span>
-                        <p data-i18n="exp_sr_desc">Promoted in March 2024. Manage accounts receivable, client follow-up, e-invoicing, invoice discrepancies and monthly collection reports.</p>
+                        <h3 data-i18n="exp_sr_role">أخصائي تحصيل أول</h3>
+                        <p data-i18n="exp_sr_co" class="company">إي نوفيت (مجموعة إي فاينانس للاستثمار)</p>
+                        <span data-i18n="exp_sr_dur" class="duration">مارس 2024 — حتى الآن</span>
+                        <p data-i18n="exp_sr_desc">تمت ترقيتي في مارس 2024. أدير الحسابات المدينة، ومتابعة العملاء، والفواتير الإلكترونية، وحل فروقات الفواتير، وتقارير التحصيل الشهرية.</p>
                     </article></li>
                     <li class="timeline-item"><article class="timeline-content glass-card">
-                        <h3 data-i18n="exp_cs_role">Collection Specialist</h3>
-                        <p data-i18n="exp_cs_co" class="company">eNovate (eFinance Investment Group)</p>
-                        <span data-i18n="exp_cs_dur" class="duration">Jan 2022 — Feb 2024</span>
-                        <p data-i18n="exp_cs_desc">Followed up receivables, prepared client invoices and supported electronic invoicing and monthly reporting.</p>
+                        <h3 data-i18n="exp_cs_role">أخصائي تحصيل</h3>
+                        <p data-i18n="exp_cs_co" class="company">إي نوفيت (مجموعة إي فاينانس للاستثمار)</p>
+                        <span data-i18n="exp_cs_dur" class="duration">يناير 2022 — فبراير 2024</span>
+                        <p data-i18n="exp_cs_desc">متابعة المستحقات، وإعداد فواتير العملاء، ودعم الفوترة الإلكترونية والتقارير الشهرية.</p>
                     </article></li>
                     <li class="timeline-item"><article class="timeline-content glass-card">
-                        <h3 data-i18n="exp_ad_role">Assistant Manager, Administrative Affairs</h3>
-                        <p data-i18n="exp_ad_co" class="company">eNovate (eFinance Investment Group)</p>
-                        <span data-i18n="exp_ad_dur" class="duration">Jan 2021 — Dec 2021</span>
-                        <p data-i18n="exp_ad_desc">Ran daily administrative operations, meetings and supplier coordination.</p>
+                        <h3 data-i18n="exp_ad_role">مساعد مدير الشؤون الإدارية</h3>
+                        <p data-i18n="exp_ad_co" class="company">إي نوفيت (مجموعة إي فاينانس للاستثمار)</p>
+                        <span data-i18n="exp_ad_dur" class="duration">يناير 2021 — ديسمبر 2021</span>
+                        <p data-i18n="exp_ad_desc">إدارة العمليات الإدارية اليومية والاجتماعات والتنسيق مع الموردين.</p>
                     </article></li>
                     <li class="timeline-item"><article class="timeline-content glass-card">
-                        <h3 data-i18n="exp_rt_role">Retail: Assistant Store Manager, Cashier, Sales</h3>
-                        <p data-i18n="exp_rt_co" class="company">Aeropostale · Zara · H&amp;M Egypt</p>
+                        <h3 data-i18n="exp_rt_role">التجزئة: مساعد مدير فرع، كاشير، مبيعات</h3>
+                        <p data-i18n="exp_rt_co" class="company">أيروبوستال · زارا · إتش آند إم مصر</p>
                         <span data-i18n="exp_rt_dur" class="duration">2015 — 2020</span>
-                        <p data-i18n="exp_rt_desc">Five years in retail: sales targets, team scheduling, inventory, cash handling and customer service.</p>
+                        <p data-i18n="exp_rt_desc">خمس سنوات في التجزئة: تحقيق أهداف المبيعات، وجداول الفريق، والمخزون، والتعامل النقدي، وخدمة العملاء.</p>
                     </article></li>
                 </ol>
-                <h3 data-i18n="skills_title" class="subsection-title">Skills</h3>
-                <div class="skill-groups"><div class="skill-group glass-card"><h4 data-i18n="sg_dev">Digital Solutions</h4><ul class="skills" role="list"><li class="badge skill-tag" data-i18n="sg_dev_0">Website design and development</li><li class="badge skill-tag" data-i18n="sg_dev_1">E-commerce store development</li><li class="badge skill-tag" data-i18n="sg_dev_2">Business management systems</li><li class="badge skill-tag" data-i18n="sg_dev_3">Sales, inventory and invoicing systems</li><li class="badge skill-tag" data-i18n="sg_dev_4">Booking and customer management (CRM)</li><li class="badge skill-tag" data-i18n="sg_dev_5">Dashboards and business reporting</li><li class="badge skill-tag" data-i18n="sg_dev_6">System integration and process automation</li><li class="badge skill-tag" data-i18n="sg_dev_7">Software licensing and protection</li><li class="badge skill-tag" data-i18n="sg_dev_8">Web apps for desktop and mobile</li><li class="badge skill-tag" data-i18n="sg_dev_9">Bilingual Arabic and English interfaces</li></ul></div><div class="skill-group glass-card"><h4 data-i18n="sg_prod">Product &amp; Delivery</h4><ul class="skills" role="list"><li class="badge skill-tag" data-i18n="sg_prod_0">Business requirements analysis</li><li class="badge skill-tag" data-i18n="sg_prod_1">Dashboard and KPI design</li><li class="badge skill-tag" data-i18n="sg_prod_2">UX for business systems</li><li class="badge skill-tag" data-i18n="sg_prod_3">End-to-end delivery: build, test, launch</li><li class="badge skill-tag" data-i18n="sg_prod_4">Client training and post-launch support</li><li class="badge skill-tag" data-i18n="sg_prod_5">Remote project management</li></ul></div><div class="skill-group glass-card"><h4 data-i18n="sg_biz">Business &amp; Finance</h4><ul class="skills" role="list"><li class="badge skill-tag" data-i18n="sg_biz_0">Accounts receivable and collections</li><li class="badge skill-tag" data-i18n="sg_biz_1">E-invoicing and reconciliation</li><li class="badge skill-tag" data-i18n="sg_biz_2">Financial and collection reporting</li><li class="badge skill-tag" data-i18n="sg_biz_3">Negotiation and client relationships</li><li class="badge skill-tag" data-i18n="sg_biz_4">Retail operations and inventory control</li><li class="badge skill-tag" data-i18n="sg_biz_5">Arabic (native) and English</li></ul></div></div>
+                <h3 data-i18n="skills_title" class="subsection-title">المهارات</h3>
+                <div class="skill-groups"><div class="skill-group glass-card"><h4 data-i18n="sg_dev">الحلول الرقمية</h4><ul class="skills" role="list"><li class="badge skill-tag" data-i18n="sg_dev_0">تصميم وتطوير المواقع الإلكترونية</li><li class="badge skill-tag" data-i18n="sg_dev_1">تطوير المتاجر الإلكترونية</li><li class="badge skill-tag" data-i18n="sg_dev_2">تطوير أنظمة إدارة الأعمال</li><li class="badge skill-tag" data-i18n="sg_dev_3">أنظمة المبيعات والمخازن والفواتير</li><li class="badge skill-tag" data-i18n="sg_dev_4">أنظمة الحجز وإدارة العملاء (CRM)</li><li class="badge skill-tag" data-i18n="sg_dev_5">لوحات البيانات وتقارير الأعمال</li><li class="badge skill-tag" data-i18n="sg_dev_6">ربط الأنظمة وأتمتة العمليات</li><li class="badge skill-tag" data-i18n="sg_dev_7">تراخيص البرامج وحمايتها</li><li class="badge skill-tag" data-i18n="sg_dev_8">تطبيقات ويب للكمبيوتر والموبايل</li><li class="badge skill-tag" data-i18n="sg_dev_9">واجهات ثنائية اللغة عربي وإنجليزي</li></ul></div><div class="skill-group glass-card"><h4 data-i18n="sg_prod">إدارة المنتج والتنفيذ</h4><ul class="skills" role="list"><li class="badge skill-tag" data-i18n="sg_prod_0">تحليل متطلبات الأعمال</li><li class="badge skill-tag" data-i18n="sg_prod_1">تصميم لوحات البيانات ومؤشرات الأداء</li><li class="badge skill-tag" data-i18n="sg_prod_2">تجربة المستخدم للأنظمة الإدارية</li><li class="badge skill-tag" data-i18n="sg_prod_3">تنفيذ متكامل: بناء واختبار وإطلاق</li><li class="badge skill-tag" data-i18n="sg_prod_4">تدريب العملاء والدعم بعد الإطلاق</li><li class="badge skill-tag" data-i18n="sg_prod_5">إدارة المشاريع عن بُعد</li></ul></div><div class="skill-group glass-card"><h4 data-i18n="sg_biz">الأعمال والمالية</h4><ul class="skills" role="list"><li class="badge skill-tag" data-i18n="sg_biz_0">الحسابات المدينة والتحصيل</li><li class="badge skill-tag" data-i18n="sg_biz_1">الفوترة الإلكترونية ومطابقة الحسابات</li><li class="badge skill-tag" data-i18n="sg_biz_2">التقارير المالية وتقارير التحصيل</li><li class="badge skill-tag" data-i18n="sg_biz_3">التفاوض وإدارة علاقات العملاء</li><li class="badge skill-tag" data-i18n="sg_biz_4">عمليات التجزئة ومراقبة المخزون</li><li class="badge skill-tag" data-i18n="sg_biz_5">العربية (لغة أم) والإنجليزية</li></ul></div></div>
             </div>
         </section>
 
-        <section id="certifications" class="section bg-surface" aria-labelledby="certs-heading">
+        <section id="certifications" class="section bg-surface tab-hidden" aria-labelledby="certs-heading">
             <div class="container">
-                <h2 data-i18n="certs_title" class="section-title" id="certs-heading">Certifications</h2>
+                <h2 data-i18n="certs_title" class="section-title" id="certs-heading">الشهادات</h2>
                 <div class="grid-3 cert-grid">
                     <article class="cert-card glass-card">
                         <div class="cert-img-wrap"><img src="assets/images/certificates/ai-fluency-builders.webp" alt="AI Fluency for Builders certificate" width="400" height="280" loading="lazy" decoding="async" class="cert-img"></div>
                         <div class="cert-body">
                             <h4>AI Fluency for Builders</h4><p class="provider">Anthropic × CodePath.org</p>
-                            <div class="cert-actions"><button type="button" class="btn btn-ghost btn-sm view-cert" data-img="assets/images/certificates/ai-fluency-builders.webp" data-alt="AI Fluency for Builders" data-i18n="view_cert">View</button><a href="https://verify.skilljar.com/c/6jrtz95e6fd7" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-sm" data-i18n="verify_cert">Verify</a></div>
+                            <div class="cert-actions"><button type="button" class="btn btn-ghost btn-sm view-cert" data-img="assets/images/certificates/ai-fluency-builders.webp" data-alt="AI Fluency for Builders" data-i18n="view_cert">عرض</button><a href="https://verify.skilljar.com/c/6jrtz95e6fd7" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-sm" data-i18n="verify_cert">تحقق</a></div>
                         </div>
                     </article>
                     <article class="cert-card glass-card">
                         <div class="cert-img-wrap"><img src="assets/images/certificates/ai-fluency-framework.webp" alt="AI Fluency: Framework &amp; Foundations certificate" width="400" height="280" loading="lazy" decoding="async" class="cert-img"></div>
                         <div class="cert-body">
                             <h4>AI Fluency: Framework &amp; Foundations</h4><p class="provider">Anthropic</p>
-                            <div class="cert-actions"><button type="button" class="btn btn-ghost btn-sm view-cert" data-img="assets/images/certificates/ai-fluency-framework.webp" data-alt="AI Fluency: Framework &amp; Foundations" data-i18n="view_cert">View</button><a href="https://verify.skilljar.com/c/aqzt5nm55936" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-sm" data-i18n="verify_cert">Verify</a></div>
+                            <div class="cert-actions"><button type="button" class="btn btn-ghost btn-sm view-cert" data-img="assets/images/certificates/ai-fluency-framework.webp" data-alt="AI Fluency: Framework &amp; Foundations" data-i18n="view_cert">عرض</button><a href="https://verify.skilljar.com/c/aqzt5nm55936" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-sm" data-i18n="verify_cert">تحقق</a></div>
                         </div>
                     </article>
                     <article class="cert-card glass-card">
                         <div class="cert-img-wrap"><img src="assets/images/certificates/ai-fluency-small-business.webp" alt="AI Fluency for Small Businesses certificate" width="400" height="280" loading="lazy" decoding="async" class="cert-img"></div>
                         <div class="cert-body">
                             <h4>AI Fluency for Small Businesses</h4><p class="provider">Anthropic Education</p>
-                            <div class="cert-actions"><button type="button" class="btn btn-ghost btn-sm view-cert" data-img="assets/images/certificates/ai-fluency-small-business.webp" data-alt="AI Fluency for Small Businesses" data-i18n="view_cert">View</button><a href="https://verify.skilljar.com/c/vfqwip85xt6c" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-sm" data-i18n="verify_cert">Verify</a></div>
+                            <div class="cert-actions"><button type="button" class="btn btn-ghost btn-sm view-cert" data-img="assets/images/certificates/ai-fluency-small-business.webp" data-alt="AI Fluency for Small Businesses" data-i18n="view_cert">عرض</button><a href="https://verify.skilljar.com/c/vfqwip85xt6c" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-sm" data-i18n="verify_cert">تحقق</a></div>
                         </div>
                     </article>
                     <article class="cert-card glass-card">
                         <div class="cert-img-wrap"><img src="assets/images/certificates/ai-capabilities-limitations.webp" alt="AI Fluency: AI Capabilities &amp; Limitations certificate" width="400" height="280" loading="lazy" decoding="async" class="cert-img"></div>
                         <div class="cert-body">
                             <h4>AI Fluency: AI Capabilities &amp; Limitations</h4><p class="provider">Anthropic</p>
-                            <div class="cert-actions"><button type="button" class="btn btn-ghost btn-sm view-cert" data-img="assets/images/certificates/ai-capabilities-limitations.webp" data-alt="AI Fluency: AI Capabilities &amp; Limitations" data-i18n="view_cert">View</button><a href="https://verify.skilljar.com/c/fyt5rjjmaahd" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-sm" data-i18n="verify_cert">Verify</a></div>
+                            <div class="cert-actions"><button type="button" class="btn btn-ghost btn-sm view-cert" data-img="assets/images/certificates/ai-capabilities-limitations.webp" data-alt="AI Fluency: AI Capabilities &amp; Limitations" data-i18n="view_cert">عرض</button><a href="https://verify.skilljar.com/c/fyt5rjjmaahd" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-sm" data-i18n="verify_cert">تحقق</a></div>
                         </div>
                     </article>
                     <article class="cert-card glass-card">
                         <div class="cert-img-wrap"><img src="assets/images/certificates/claude-cowork.webp" alt="Introduction to Claude Cowork certificate" width="400" height="280" loading="lazy" decoding="async" class="cert-img"></div>
                         <div class="cert-body">
                             <h4>Introduction to Claude Cowork</h4><p class="provider">Anthropic</p>
-                            <div class="cert-actions"><button type="button" class="btn btn-ghost btn-sm view-cert" data-img="assets/images/certificates/claude-cowork.webp" data-alt="Introduction to Claude Cowork" data-i18n="view_cert">View</button><a href="https://verify.skilljar.com/c/6yvw53uhyof4" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-sm" data-i18n="verify_cert">Verify</a></div>
+                            <div class="cert-actions"><button type="button" class="btn btn-ghost btn-sm view-cert" data-img="assets/images/certificates/claude-cowork.webp" data-alt="Introduction to Claude Cowork" data-i18n="view_cert">عرض</button><a href="https://verify.skilljar.com/c/6yvw53uhyof4" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-sm" data-i18n="verify_cert">تحقق</a></div>
                         </div>
                     </article>
                     <article class="cert-card glass-card">
                         <div class="cert-img-wrap"><img src="assets/images/certificates/claude-platform-101.webp" alt="Claude Platform 101 certificate" width="400" height="280" loading="lazy" decoding="async" class="cert-img"></div>
                         <div class="cert-body">
                             <h4>Claude Platform 101</h4><p class="provider">Anthropic Education</p>
-                            <div class="cert-actions"><button type="button" class="btn btn-ghost btn-sm view-cert" data-img="assets/images/certificates/claude-platform-101.webp" data-alt="Claude Platform 101" data-i18n="view_cert">View</button><a href="https://verify.skilljar.com/c/daawhsn4kbjo" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-sm" data-i18n="verify_cert">Verify</a></div>
+                            <div class="cert-actions"><button type="button" class="btn btn-ghost btn-sm view-cert" data-img="assets/images/certificates/claude-platform-101.webp" data-alt="Claude Platform 101" data-i18n="view_cert">عرض</button><a href="https://verify.skilljar.com/c/daawhsn4kbjo" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-sm" data-i18n="verify_cert">تحقق</a></div>
                         </div>
                     </article>
                     <article class="cert-card glass-card">
                         <div class="cert-img-wrap"><img src="assets/images/certificates/claude-101.webp" alt="Claude 101 certificate" width="400" height="280" loading="lazy" decoding="async" class="cert-img"></div>
                         <div class="cert-body">
                             <h4>Claude 101</h4><p class="provider">Anthropic Education</p>
-                            <div class="cert-actions"><button type="button" class="btn btn-ghost btn-sm view-cert" data-img="assets/images/certificates/claude-101.webp" data-alt="Claude 101" data-i18n="view_cert">View</button><a href="https://verify.skilljar.com/c/cdbzvgat2fue" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-sm" data-i18n="verify_cert">Verify</a></div>
+                            <div class="cert-actions"><button type="button" class="btn btn-ghost btn-sm view-cert" data-img="assets/images/certificates/claude-101.webp" data-alt="Claude 101" data-i18n="view_cert">عرض</button><a href="https://verify.skilljar.com/c/cdbzvgat2fue" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-sm" data-i18n="verify_cert">تحقق</a></div>
                         </div>
                     </article>
                     <article class="cert-card glass-card">
                         <div class="cert-img-wrap"><img src="assets/images/certificates/dale-carnegie-influence-people.webp" alt="How to Influence People certificate" width="400" height="280" loading="lazy" decoding="async" class="cert-img"></div>
                         <div class="cert-body">
                             <h4>How to Influence People</h4><p class="provider">Dale Carnegie Training · 2020</p>
-                            <div class="cert-actions"><button type="button" class="btn btn-ghost btn-sm view-cert" data-img="assets/images/certificates/dale-carnegie-influence-people.webp" data-alt="How to Influence People" data-i18n="view_cert">View</button></div>
+                            <div class="cert-actions"><button type="button" class="btn btn-ghost btn-sm view-cert" data-img="assets/images/certificates/dale-carnegie-influence-people.webp" data-alt="How to Influence People" data-i18n="view_cert">عرض</button></div>
                         </div>
                     </article>
                     <article class="cert-card glass-card">
                         <div class="cert-img-wrap"><img src="assets/images/certificates/dale-carnegie-world-class-sales.webp" alt="World Class Customer Sales certificate" width="400" height="280" loading="lazy" decoding="async" class="cert-img"></div>
                         <div class="cert-body">
                             <h4>World Class Customer Sales</h4><p class="provider">Dale Carnegie Training · 2020</p>
-                            <div class="cert-actions"><button type="button" class="btn btn-ghost btn-sm view-cert" data-img="assets/images/certificates/dale-carnegie-world-class-sales.webp" data-alt="World Class Customer Sales" data-i18n="view_cert">View</button></div>
+                            <div class="cert-actions"><button type="button" class="btn btn-ghost btn-sm view-cert" data-img="assets/images/certificates/dale-carnegie-world-class-sales.webp" data-alt="World Class Customer Sales" data-i18n="view_cert">عرض</button></div>
                         </div>
                     </article>
                     <article class="cert-card glass-card">
                         <div class="cert-img-wrap"><img src="assets/images/certificates/effective-communication.webp" alt="Effective Communication certificate" width="400" height="280" loading="lazy" decoding="async" class="cert-img"></div>
                         <div class="cert-body">
                             <h4>Effective Communication</h4><p class="provider">360 Experiential Solutions · 2018</p>
-                            <div class="cert-actions"><button type="button" class="btn btn-ghost btn-sm view-cert" data-img="assets/images/certificates/effective-communication.webp" data-alt="Effective Communication" data-i18n="view_cert">View</button></div>
+                            <div class="cert-actions"><button type="button" class="btn btn-ghost btn-sm view-cert" data-img="assets/images/certificates/effective-communication.webp" data-alt="Effective Communication" data-i18n="view_cert">عرض</button></div>
                         </div>
                     </article>
                 </div>
             </div>
         </section>
 
-        <section id="contact" class="section" aria-labelledby="contact-heading">
+        <section id="contact" class="section tab-hidden" aria-labelledby="contact-heading">
             <div class="container cf-container center-text">
-                <h2 data-i18n="contact_title" class="section-title" id="contact-heading">Let’s work together</h2>
-                <p data-i18n="contact_desc" class="section-desc">Open to remote roles and new client projects.</p>
+                <h2 data-i18n="contact_title" class="section-title" id="contact-heading">لنعمل معًا</h2>
+                <p data-i18n="contact_desc" class="section-desc">متاح للتوظيف، والعمل عن بُعد، ومشاريع جديدة مع Axentro.</p>
                 <div id="contact-form-root" class="cf-root"></div>
                 <div class="hero-ctas center cf-direct">
                     <a href="https://wa.me/201120143013" target="_blank" rel="noopener noreferrer" class="btn btn-violet">WhatsApp</a>
@@ -406,14 +436,14 @@
     <footer class="site-footer" role="contentinfo">
         <div class="container footer-inner">
             <div class="footer-brand">
-                <p class="footer-copy">&copy; <span id="year"></span> Ahmed Hamouda. <span data-i18n="rights_reserved">All rights reserved.</span></p>
+                <p class="footer-copy">&copy; <span id="year"></span> Ahmed Hamouda. <span data-i18n="rights_reserved">جميع الحقوق محفوظة.</span></p>
                 <a href="https://axentro.site/" target="_blank" rel="noopener noreferrer" class="footer-credit" aria-label="Axentro website">
-                    <span data-i18n="footer_made_by">Crafted by</span>&nbsp;<strong>Axentro</strong>
+                    <span data-i18n="footer_made_by">صُنع بواسطة</span>&nbsp;<strong>Axentro</strong>
                 </a>
             </div>
             <div class="footer-controls">
                 <button type="button" class="btn-link lang-switch" aria-label="Switch Language"><span class="lang-current">EN</span></button>
-                <button type="button" class="btn-link theme-switch" aria-label="Switch Theme"><span data-i18n="theme_toggle">Theme</span></button>
+                <button type="button" class="btn-link theme-switch" aria-label="Switch Theme"><span data-i18n="theme_toggle">الوضع</span></button>
             </div>
         </div>
     </footer>
@@ -421,16 +451,16 @@
         <div class="modal-overlay" data-close-modal></div>
         <div class="modal-content">
             <button type="button" class="modal-close" aria-label="Close" data-close-modal>&times;</button>
-            <h2 id="modal-title" data-i18n="certs_title">Certifications</h2>
+            <h2 id="modal-title" data-i18n="certs_title">الشهادات</h2>
             <img id="modal-img" alt="" class="modal-image" width="800" height="560">
         </div>
     </div>
     <script src="assets/js/notice.js?v=1"></script>
     <script src="assets/js/i18n.js?v=7"></script>
-    <script src="assets/js/app.js?v=4"></script>
-    <script src="assets/js/fx.js?v=7"></script>
+    <script src="assets/js/app.js?v=6"></script>
+    <script src="assets/js/fx.js?v=8"></script>
     <script src="assets/js/tabs.js?v=2"></script>
-    <script src="assets/js/face.js?v=13"></script>
+    <script src="assets/js/face.js?v=15"></script>
     <script src="assets/js/contact-form.js?v=1"></script>
     <script src="assets/js/preview.js?v=1"></script>
 </body>

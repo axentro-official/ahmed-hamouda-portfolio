@@ -2,6 +2,11 @@
    FX — starfield, living portrait, orbit icons, scroll reveals
    ============================================================ */
 (() => {
+    // start the hero's looping animations only once the page has painted and gone quiet
+    const animOn = () => document.documentElement.classList.add('anim-on');
+    const idle = f => ('requestIdleCallback' in window) ? requestIdleCallback(f, { timeout: 2500 }) : setTimeout(f, 1200);
+    if (document.readyState === 'complete') idle(animOn); else window.addEventListener('load', () => idle(animOn), { once: true });
+
     const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
     /* ---------- Orbit radius follows the stage size ---------- */

@@ -1,12 +1,97 @@
-/* Portrait: a cut-out head whose eyes follow the pointer, with real expressions laid over it
-   as feathered patches from sprite sheets, reactions to each part of the face, heart eyes for
-   Contact, and hair colour from the orbit icons. */
+/* Portrait: a cut-out head whose eyes follow the pointer (or the finger on touch screens), with
+   real expressions laid over it as feathered patches from sprite sheets, reactions to each part of
+   the face, sounds, falling asleep when left alone, heart eyes for Contact and hair colour from the
+   orbit icons. Every expression is a photo; nothing is drawn by code. */
 (() => {
     const stage = document.getElementById('face-stage');
     const head = document.getElementById('face-head');
     if (!stage || !head) return;
     const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const fine = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+
+    /* ---------- sound: tiny synthesised effects, off until the visitor touches the page ---------- */
+    const Sfx = (() => {
+        let ctx = null, master = null, on = true;
+        try { on = localStorage.getItem('ah-sound') !== 'off'; } catch (e) {}
+        const ensure = () => {
+            if (!on) return null;
+            if (!ctx) {
+                const AC = window.AudioContext || window.webkitAudioContext;
+                if (!AC) return null;
+                ctx = new AC();
+                master = ctx.createGain(); master.gain.value = 0.22;
+                const comp = ctx.createDynamicsCompressor();
+                master.connect(comp); comp.connect(ctx.destination);
+            }
+            if (ctx.state === 'suspended') ctx.resume();
+            return ctx;
+        };
+        const tone = (f0, f1, dur, type, vol, delay = 0, vib = 0) => {
+            const c = ensure(); if (!c) return;
+            const t = c.currentTime + delay, o = c.createOscillator(), g = c.createGain();
+            o.type = type; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(Math.max(30, f1), t + dur);
+            if (vib) { const l = c.createOscillator(), lg = c.createGain(); l.frequency.value = vib; lg.gain.value = f0 * .04; l.connect(lg); lg.connect(o.frequency); l.start(t); l.stop(t + dur); }
+            g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + Math.min(.03, dur / 4)); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+            o.connect(g); g.connect(master); o.start(t); o.stop(t + dur + .02);
+        };
+        const noise = (dur, freq, q, vol, delay = 0, f1) => {
+            const c = ensure(); if (!c) return;
+            const t = c.currentTime + delay, n = Math.floor(c.sampleRate * dur), buf = c.createBuffer(1, n, c.sampleRate), d = buf.getChannelData(0);
+            for (let i = 0; i < n; i++) d[i] = Math.random() * 2 - 1;
+            const s = c.createBufferSource(), bp = c.createBiquadFilter(), g = c.createGain();
+            s.buffer = buf; bp.type = 'bandpass'; bp.Q.value = q; bp.frequency.setValueAtTime(freq, t);
+            if (f1) bp.frequency.exponentialRampToValueAtTime(f1, t + dur);
+            g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + Math.min(.04, dur / 3)); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+            s.connect(bp); bp.connect(g); g.connect(master); s.start(t); s.stop(t + dur + .02);
+        };
+        const LIB = {
+            wink: () => { tone(1500, 2100, .07, 'sine', .25); tone(2300, 2600, .05, 'sine', .12, .06); },
+            kiss: () => { noise(.09, 2400, 2.5, .35); tone(700, 1300, .12, 'sine', .25, .02); },
+            blep: () => { tone(420, 180, .14, 'triangle', .3); noise(.08, 900, 1.2, .18, .03); },
+            ouch: () => { tone(620, 300, .22, 'sawtooth', .16, 0, 18); tone(380, 220, .18, 'triangle', .14, .05); },
+            hit: () => { noise(.09, 500, .8, .4); tone(160, 60, .12, 'sine', .35); },
+            shout: () => { tone(260, 170, .45, 'sawtooth', .16, 0, 24); noise(.4, 800, .9, .1); },
+            grrr: () => { tone(120, 95, .38, 'sawtooth', .18, 0, 32); },
+            hmph: () => { noise(.12, 650, 1.4, .3); tone(210, 150, .12, 'triangle', .14, .02); },
+            ugh: () => { tone(300, 190, .28, 'sawtooth', .1, 0, 9); },
+            hmm: () => { tone(230, 260, .32, 'sine', .18, 0, 6); },
+            yawn: () => { tone(480, 210, 1.1, 'sine', .2, 0, 5); noise(1.0, 700, .7, .06); },
+            snore: () => { noise(.9, 240, 1.6, .16, 0, 140); tone(95, 80, .8, 'sawtooth', .05, .05, 3); },
+            whoosh: () => { noise(.35, 400, .7, .22, 0, 2200); },
+            boing: () => { tone(180, 520, .18, 'sine', .22); tone(520, 300, .25, 'triangle', .12, .16, 8); },
+            gasp: () => { noise(.22, 1300, 1.0, .3, 0, 2600); tone(500, 900, .14, 'sine', .14, .02); },
+            laugh: () => { [0, .14, .28].forEach((d, i) => tone(520 - i * 30, 360 - i * 20, .1, 'triangle', .2, d)); },
+            hearts: () => { tone(880, 880, .14, 'sine', .22); tone(1320, 1320, .22, 'sine', .2, .12); },
+            sparkle: () => { [0, .07, .14, .21].forEach((d, i) => tone(1500 + i * 280, 1700 + i * 300, .14, 'sine', .14, d)); },
+            dizzy: () => { tone(700, 300, .6, 'sine', .14, 0, 9); },
+            aww: () => { tone(420, 260, .4, 'triangle', .16, 0, 5); },
+            pop: () => { tone(260, 120, .06, 'sine', .3); },
+            ooh: () => { tone(330, 520, .32, 'sine', .2, 0, 5); },
+            whistle: () => { tone(1250, 1650, .22, 'sine', .14, 0, 7); tone(1650, 1200, .3, 'sine', .14, .24, 7); }
+        };
+        return {
+            play(name) { if (on && LIB[name]) try { LIB[name](); } catch (e) {} },
+            unlock() { if (on) ensure(); },
+            get on() { return on; },
+            set(v) { on = v; try { localStorage.setItem('ah-sound', v ? 'on' : 'off'); } catch (e) {} if (!v && ctx) ctx.suspend(); else if (v) ensure(); }
+        };
+    })();
+
+    const soundBtn = document.getElementById('sound-switch');
+    if (soundBtn) {
+        soundBtn.setAttribute('aria-pressed', Sfx.on ? 'true' : 'false');
+        soundBtn.addEventListener('click', () => { Sfx.set(!Sfx.on); soundBtn.setAttribute('aria-pressed', Sfx.on ? 'true' : 'false'); if (Sfx.on) Sfx.play('pop'); });
+    }
+    let userActed = false;
+    ['pointerdown', 'keydown', 'touchstart'].forEach(ev => window.addEventListener(ev, () => { userActed = true; Sfx.unlock(); }, { passive: true, once: false }));
+    const SOUND = {
+        ouch: 'ouch', angry: 'grrr', annoyed: 'hmph', shout: 'shout', yawn: 'yawn', snore: 'snore',
+        laugh: 'laugh', bellyLaugh: 'laugh', chuckle: 'laugh', kiss: 'kiss', tongue: 'blep', winkTongueL: 'blep', winkTongueR: 'blep',
+        wink: 'wink', surprised: 'gasp', startled: 'gasp', mindBlown: 'ooh', amazed: 'ooh', heartEyes: 'hearts', dizzy: 'dizzy',
+        sad: 'aww', pout: 'aww', eyeroll: 'hmph', deadpan: 'hmph', sideEye: 'hmm', disgust: 'ugh', nervous: 'ugh',
+        skeptic: 'hmm', think: 'hmm', whistle: 'whistle', cross: 'boing', groggy: 'yawn', relief: 'whoosh'
+    };
+    const sfxFor = n => { if (userActed && SOUND[n]) Sfx.play(SOUND[n]); };
 
     /* ---------- sheets: 5 columns x 3 rows of patches, all cut from the same head ---------- */
     const SHEETS = [
@@ -16,8 +101,7 @@
     if (head.dataset.sheet2) SHEETS.push({ url: head.dataset.sheet2, rows: +(head.dataset.rows2 || 3), cells: (head.dataset.cells2 || '').split(',') });
     if (head.dataset.sheet3) SHEETS.push({ url: head.dataset.sheet3, rows: +(head.dataset.rows3 || 3), cells: (head.dataset.cells3 || '').split(',') });
     const CELL = {};
-    // heart eyes are drawn over the lenses; under them he simply beams
-    const STAND_IN = { heartEyes: 'bigSmile' };
+    const STAND_IN = { heartEyes: 'bigSmile', asleep: 'blink', snore: 'blink', groggy: 'halfBlink' };
     const resolve = n => CELL[n] ? n : (STAND_IN[n] && CELL[STAND_IN[n]] ? STAND_IN[n] : 'rest');
 
     const layers = [0, 1].map(() => {
@@ -47,9 +131,9 @@
 
     /* ---------- expression timeline ----------
        Priority: a short reaction (hold) > heart eyes (love) > hovering a part of the face (part) > gaze */
-    let gaze = 'rest', part = null, love = false, hold = null, blinkAt = 0, idleAt = 0, timer = 0;
+    let gaze = 'rest', part = null, love = false, hold = null, blinkAt = 0, idleAt = 0, timer = 0, asleep = false, breathAt = 0, snoring = false;
     const now = () => performance.now();
-    const base = () => love ? 'heartEyes' : (part || gaze);
+    const base = () => asleep ? (snoring ? 'snore' : 'asleep') : love ? 'heartEyes' : (part || gaze);
     const settle = () => show(hold || base());
 
     function play(seq) {
@@ -58,13 +142,13 @@
         const step = () => {
             if (i >= seq.length) { hold = null; timer = 0; settle(); return; }
             const [n, ms] = seq[i++];
-            hold = n; show(n);
+            hold = n; show(n); sfxFor(n);
             timer = setTimeout(step, ms);
         };
         step();
     }
     const blink = () => {
-        if (hold || part || love) return;
+        if (hold || part || love || asleep) return;
         const half = CELL.halfBlink ? 'halfBlink' : 'blink';
         show(half);
         setTimeout(() => { if (!hold) show('blink'); }, 55);
@@ -100,11 +184,21 @@
     ]);
 
     let lastAct = 0, yawned = false;
-    const act = () => { lastAct = now(); yawned = false; };
+    // any activity wakes him: groggy first, then a start, then he is himself again
+    const act = () => {
+        lastAct = now(); yawned = false;
+        if (asleep) { asleep = false; snoring = false; play([['groggy', 900], ['startled', 420], ['chuckle', 800]]); return true; }
+        return false;
+    };
     function tick() {
         const t = now();
-        // nobody has moved for a while: he gets bored and yawns (once per quiet spell)
-        if (!yawned && !hold && !love && t - lastAct > 25000) { yawned = true; idleAt = t + 12000; play([['sleepy', 1800], ['halfBlink', 500], ['yawn', 1700], ['sleepy', 1200], ['blink', 260], ['smile', 900]]); return; }
+        // a quiet spell: he gets sleepy, yawns, and after a while falls asleep and snores
+        if (!yawned && !hold && !love && t - lastAct > 22000) { yawned = true; idleAt = t + 1e9; play([['sleepy', 1800], ['halfBlink', 500], ['yawn', 1800], ['sleepy', 1600], ['halfBlink', 700], ['asleep', 400]]); return; }
+        if (yawned && !asleep && !hold) { asleep = true; breathAt = t + 2200; settle(); return; }
+        if (asleep) {
+            if (t > breathAt) { snoring = !snoring; breathAt = t + (snoring ? 1500 : 2300); if (!hold) settle(); if (snoring) sfxFor('snore'); }
+            return;
+        }
         if (t > blinkAt) { blinkAt = t + 2600 + Math.random() * 3600; blink(); }
         if (t > idleAt && !hold && !part && !love) { idleAt = t + 7000 + Math.random() * 6000; play(nextIdle()); }
     }
@@ -151,8 +245,7 @@
             if (Math.abs(spinSum) > Math.PI * 4 && t > dizzyUntil) { spinSum = 0; dizzyUntil = t + 4000; play([['dizzy', 1900], ['blink', 220], ['smile', 700]]); }
         }
         spinPrev = ang;
-        if (yawned && t - lastAct > 20000) play([['startled', 450], ['chuckle', 900]]);   // woken up
-        act();
+        if (act()) return;   // he was asleep: waking up is the reaction
         const k = Math.min(1, far / 600);
         head.style.setProperty('--ry', (dx / (far || 1) * k * 7).toFixed(2) + 'deg');
         head.style.setProperty('--rx', (-dy / (far || 1) * k * 5).toFixed(2) + 'deg');
@@ -199,6 +292,7 @@
         } else {
             hairColor = col; paintHair(col); hair.classList.add('on');
             play([['surprised', 650], ['bigSmile', 1300]]);
+            if (userActed) Sfx.play('sparkle');
         }
         tip.textContent = (ar ? b.dataset.ar : b.dataset.en) || '';
         tip.style.setProperty('--c', col);
@@ -206,28 +300,11 @@
         clearTimeout(tipT); tipT = setTimeout(() => tip.classList.remove('on'), 2600);
     });
 
-    /* ---------- Contact: heart eyes ---------- */
-    const hearts = document.createElement('div');
-    hearts.className = 'face-hearts';
-    hearts.setAttribute('aria-hidden', 'true');
-    const HEART = '<svg viewBox="0 0 24 22"><path d="M12 21s-9-5.6-9-12A5 5 0 0 1 12 6a5 5 0 0 1 9 3c0 6.4-9 12-9 12z"/></svg>';
-    hearts.innerHTML = '<span class="h-eye h-a">' + HEART + '</span><span class="h-eye h-b">' + HEART + '</span>';
-    head.appendChild(hearts);
-    const floatHeart = () => {
-        const s = document.createElement('span');
-        s.className = 'h-float'; s.innerHTML = HEART;
-        s.style.left = (28 + Math.random() * 44) + '%';
-        s.style.setProperty('--d', (Math.random() * 2 - 1).toFixed(2));
-        hearts.appendChild(s);
-        s.addEventListener('animationend', () => s.remove(), { once: true });
-    };
-    let heartT = 0;
+    /* ---------- Contact: heart eyes (a real expression image) ---------- */
     function contactOn(on) {
         if (on === love) return;
         love = on;
-        hearts.classList.toggle('on', on);
-        clearInterval(heartT);
-        if (on) { hold = null; clearTimeout(timer); settle(); floatHeart(); heartT = setInterval(floatHeart, 650); }
+        if (on) { act(); hold = null; clearTimeout(timer); settle(); sfxFor('heartEyes'); }
         else play([['smile', 800]]);
     }
 
@@ -255,10 +332,23 @@
                 head.style.setProperty('--ry', '0deg'); head.style.setProperty('--rx', '0deg');
             });
         }
+        if (!fine) {
+            let back = 0;
+            const follow = e => {
+                if (e.pointerType === 'mouse' || !vis) return;
+                look(e.clientX, e.clientY);
+                clearTimeout(back);
+                back = setTimeout(() => { gaze = 'rest'; zone = ''; part = null; if (!hold) settle(); head.style.setProperty('--ry', '0deg'); head.style.setProperty('--rx', '0deg'); }, 2200);
+            };
+            window.addEventListener('pointerdown', follow, { passive: true });
+            window.addEventListener('pointermove', e => { if (e.buttons || e.pressure) follow(e); }, { passive: true });
+            window.addEventListener('scroll', () => act(), { passive: true });
+        }
         let pokes = [];
         head.addEventListener('dblclick', e => { e.preventDefault(); pokes = []; play([['mindBlown', 1400], ['amazed', 800], ['bellyLaugh', 1100]]); });
         head.addEventListener('click', e => {
-            act();
+            if (userActed) Sfx.play('hit');
+            if (act()) return;
             const z = zoneAt(e.clientX, e.clientY);
             const t = now(); pokes = pokes.filter(p => t - p < 2600); pokes.push(t);
             if (pokes.length >= 4) { pokes = []; play([['shout', 1300], ['annoyed', 900], ['smile', 500]]); }
@@ -292,17 +382,20 @@
         i.onerror = no; i.src = src;
     });
     const go = () => {
-        const later = f => ('requestIdleCallback' in window) ? requestIdleCallback(f, { timeout: 4000 }) : setTimeout(f, 2500);
-        SHEETS.forEach((s, k) => {
-            const get = () => loadImg(s.url);
-            (k === 0 ? get() : new Promise(r => later(() => r(get()))).then(x => x)).then(() => {
-                s.cells.forEach((n, i) => { if (n) CELL[n] = { url: s.url, size: '500% ' + (s.rows * 100) + '%', pos: ((i % 5) * 25) + '% ' + (Math.floor(i / 5) * 100 / (s.rows - 1)) + '%' }; });
-                if (k === 0) start();
-            }).catch(() => {});
-        });
-        if (head.dataset.hair) loadImg(head.dataset.hair).then(i => { hairImg = i; if (hairColor) paintHair(hairColor); }).catch(() => {});
+        const later = (f, t) => ('requestIdleCallback' in window) ? requestIdleCallback(f, { timeout: t }) : setTimeout(f, t);
+        const addCells = s => s.cells.forEach((n, i) => { if (n) CELL[n] = { url: s.url, size: '500% ' + (s.rows * 100) + '%', pos: ((i % 5) * 25) + '% ' + (Math.floor(i / 5) * 100 / (s.rows - 1)) + '%' }; });
+        // first sheet (gaze, blink, smiles) when the browser is idle; the rest on the visitor's first move
+        later(() => loadImg(SHEETS[0].url).then(() => { addCells(SHEETS[0]); start(); }).catch(() => {}), 2000);
+        let more = false;
+        const rest = () => {
+            if (more) return; more = true;
+            SHEETS.slice(1).forEach(s => loadImg(s.url).then(() => addCells(s)).catch(() => {}));
+            if (head.dataset.hair) loadImg(head.dataset.hair).then(i => { hairImg = i; if (hairColor) paintHair(hairColor); }).catch(() => {});
+        };
+        ['pointermove', 'pointerdown', 'touchstart', 'scroll', 'keydown'].forEach(ev => window.addEventListener(ev, rest, { once: true, passive: true }));
+        setTimeout(() => later(rest, 3000), 6000);
     };
     // the sheets are not needed for the first paint, so they load after the page has settled
-    if (document.readyState === 'complete') setTimeout(go, 300);
-    else window.addEventListener('load', () => setTimeout(go, 300), { once: true });
+    if (document.readyState === 'complete') go();
+    else window.addEventListener('load', go, { once: true });
 })();

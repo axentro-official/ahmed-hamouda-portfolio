@@ -39,9 +39,9 @@ document.addEventListener('DOMContentLoaded', () => {
         
         document.querySelectorAll('[data-i18n]').forEach(element => {
             const key = element.getAttribute('data-i18n');
-            if (translations[lang][key]) {
-                element.textContent = translations[lang][key];
-            }
+            const v = translations[lang][key];
+            // the page ships already in Arabic: only touch what differs, so nothing re-lays out
+            if (v && element.textContent !== v) element.textContent = v;
         });
 
         document.querySelectorAll('.lang-current').forEach(el => {
@@ -160,3 +160,11 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     }
 });
+
+// stop each skeleton shimmer once its image is in
+(() => {
+    const done = img => { const w = img.closest('.card-image-wrap, .cert-img-wrap, .face-head'); if (w) w.classList.add('is-loaded'); };
+    document.querySelectorAll('.card-image-wrap img, .cert-img-wrap img, .face-head img').forEach(img => {
+        if (img.complete && img.naturalWidth) done(img); else img.addEventListener('load', () => done(img), { once: true });
+    });
+})();
