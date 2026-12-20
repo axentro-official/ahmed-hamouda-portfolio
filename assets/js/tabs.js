@@ -1,7 +1,7 @@
 /* Tabs: each nav item shows only its own section; long grids are paged */
 (() => {
     const ids = ['home', 'projects', 'experience', 'certifications', 'contact'];
-    const alias = { '': 'home', top: 'home', 'main-content': 'home' };
+    const alias = { '': 'home', top: 'home', home: 'home' };
     const secs = {};
     ids.forEach(id => { const el = document.getElementById(id); if (el) secs[id] = el; });
     if (!secs.home) return;
@@ -15,8 +15,17 @@
         bar.innerHTML = nav.innerHTML;
         document.body.appendChild(bar);
     }
-    const links = [...document.querySelectorAll('.main-nav a[href^="#"], .tabbar a[href^="#"]')];
-    const norm = h => { const k = (h || '').replace(/^#/, ''); return secs[alias[k] ?? k] ? (alias[k] ?? k) : null; };
+    // every section has its own clean address: /, /projects, /experience, /certifications, /contact
+    const links = [...document.querySelectorAll('.main-nav a, .tabbar a')].filter(a => /^(#|\/)/.test(a.getAttribute('href') || ''));
+    const norm = h => {
+        const k = (h || '').replace(/^[#/]+/, '').replace(/\/$/, '').replace(/\.html$/, '');
+        const id = alias[k] ?? k;
+        return secs[id] ? id : null;
+    };
+    const pathOf = id => id === 'home' ? '/' : '/' + id;
+    const HOME_TITLE = 'Ahmed Hamouda | Web & Business Systems Developer';
+    const canon = document.querySelector('link[rel="canonical"]');
+    const PAGE_TITLES = { projects: 'Projects', experience: 'Experience & Skills', certifications: 'Certifications', contact: 'Contact' };
     let current = null;
 
     function show(id, push) {
@@ -35,22 +44,32 @@
             if (on) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
         });
         window.scrollTo({ top: 0, behavior: 'instant' in window ? 'instant' : 'auto' });
-        if (push) history.pushState({ tab: id }, '', id === 'home' ? location.pathname : '#' + id);
+        if (push) history.pushState({ tab: id }, '', pathOf(id));
+        {
+            document.title = id === 'home' ? HOME_TITLE : PAGE_TITLES[id] + ' | Ahmed Hamouda';
+            if (canon) canon.href = location.origin + pathOf(id);
+        }
         document.dispatchEvent(new CustomEvent('tabchange', { detail: id }));
     }
 
     document.addEventListener('click', e => {
-        const a = e.target.closest && e.target.closest('a[href^="#"]');
-        if (!a || e.defaultPrevented || e.metaKey || e.ctrlKey) return;
-        const id = norm(a.getAttribute('href'));
+        const a = e.target.closest && e.target.closest('a[href]');
+        if (!a || e.defaultPrevented || e.metaKey || e.ctrlKey || e.shiftKey || a.target === '_blank' || a.hasAttribute('download')) return;
+        const href = a.getAttribute('href');
+        if (!/^(#|\/[a-z]*$)/.test(href)) return;
+        const id = norm(href);
         if (!id) return;
         e.preventDefault();
         show(id, true);
         const t = secs[id].querySelector('h1, h2');
         if (t && a.closest('.main-nav, .tabbar')) { t.setAttribute('tabindex', '-1'); t.focus({ preventScroll: true }); }
     });
-    window.addEventListener('popstate', () => show(norm(location.hash) || 'home', false));
-    show(norm(location.hash) || 'home', false);
+    const fromUrl = () => { const p = norm(location.pathname); return (p && p !== 'home') ? p : (norm(location.hash) || 'home'); };
+    window.addEventListener('popstate', () => show(fromUrl(), false));
+    const first = document.documentElement.dataset.tab || fromUrl();
+    show(first, false);
+    // old #section links move to the clean address of that section
+    if (/^#(projects|experience|certifications|contact)$/.test(location.hash)) history.replaceState({ tab: first }, '', pathOf(first));
 
     /* ---------- Experience / Skills switch ---------- */
     const exp = secs.experience;

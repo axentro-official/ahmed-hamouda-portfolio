@@ -24,7 +24,7 @@
                 const img = card.querySelector('img'), h = card.querySelector('h3'), p = card.querySelector('.card-body p');
                 const b = document.createElement('button');
                 b.type = 'button'; b.className = 'wm-card'; b.dataset.idx = i;
-                b.innerHTML = `<span class="wm-img"><img src="${img.getAttribute('src')}" alt="" width="1200" height="750" loading="lazy" decoding="async"></span>
+                b.innerHTML = `<span class="wm-img"><img src="${img.getAttribute('src').replace('/projects/', '/projects/thumb/')}" alt="" width="480" height="300" loading="lazy" decoding="async"></span>
                     <span class="wm-info"><span class="wm-title"${h.dataset.i18n ? ` data-i18n="${h.dataset.i18n}"` : ''}>${h.textContent}</span>
                     <span class="wm-sub"${p && p.dataset.i18n ? ` data-i18n="${p.dataset.i18n}"` : ''}>${p ? p.textContent : ''}</span></span>
                     <span class="wm-zoom" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg></span>`;
